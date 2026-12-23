@@ -1,0 +1,169 @@
+Gene,Tau_Specificity_AllTissues,Tissue,Median_TPM,Log2_TPM,Module
+ADRB1,0.699762282554644,Muscle - Skeletal,0.121381,0.165276530973584,Ca2_Handling_Vagal_Autonomic
+ADRB1,0.699762282554644,Heart - Left Ventricle,14.0945,3.9159510637649,Ca2_Handling_Vagal_Autonomic
+ADRB1,0.699762282554644,Heart - Atrial Appendage,14.5952,3.96303014950119,Ca2_Handling_Vagal_Autonomic
+ADRB1,0.699762282554644,Kidney - Cortex,0.914839,0.937223095196642,Ca2_Handling_Vagal_Autonomic
+ADRB1,0.699762282554644,Kidney - Medulla,1.20876,1.14323666648838,Ca2_Handling_Vagal_Autonomic
+ADRB1,0.699762282554644,Skin - Not Sun Exposed (Suprapubic),0.637834,0.71178914238014,Ca2_Handling_Vagal_Autonomic
+ADRB1,0.699762282554644,Skin - Sun Exposed (Lower leg),0.515277,0.599581549471998,Ca2_Handling_Vagal_Autonomic
+ADRB1,0.699762282554644,Whole Blood,0.0938949,0.129474132524767,Ca2_Handling_Vagal_Autonomic
+AQP1,0.363789466686814,Muscle - Skeletal,57.9542,5.88152269186387,Osmosensing_Water_Ion_Transport
+AQP1,0.363789466686814,Heart - Left Ventricle,138.756,7.12676641190888,Osmosensing_Water_Ion_Transport
+AQP1,0.363789466686814,Heart - Atrial Appendage,110.294,6.79823200704064,Osmosensing_Water_Ion_Transport
+AQP1,0.363789466686814,Kidney - Cortex,270.218,8.08330911916708,Osmosensing_Water_Ion_Transport
+AQP1,0.363789466686814,Kidney - Medulla,357.401,8.48543085254141,Osmosensing_Water_Ion_Transport
+AQP1,0.363789466686814,Skin - Not Sun Exposed (Suprapubic),180.538,7.5041277582347,Osmosensing_Water_Ion_Transport
+AQP1,0.363789466686814,Skin - Sun Exposed (Lower leg),219.767,7.78638072559354,Osmosensing_Water_Ion_Transport
+AQP1,0.363789466686814,Whole Blood,4.64359,2.4966131816892,Osmosensing_Water_Ion_Transport
+AQP2,0.972400068295383,Muscle - Skeletal,0,0,Osmosensing_Water_Ion_Transport
+AQP2,0.972400068295383,Heart - Left Ventricle,0,0,Osmosensing_Water_Ion_Transport
+AQP2,0.972400068295383,Heart - Atrial Appendage,0.432787,0.518824152598003,Osmosensing_Water_Ion_Transport
+AQP2,0.972400068295383,Kidney - Cortex,182.646,7.52078366279496,Osmosensing_Water_Ion_Transport
+AQP2,0.972400068295383,Kidney - Medulla,367.805,8.52671440472393,Osmosensing_Water_Ion_Transport
+AQP2,0.972400068295383,Skin - Not Sun Exposed (Suprapubic),0.107752,0.14763493155189,Osmosensing_Water_Ion_Transport
+AQP2,0.972400068295383,Skin - Sun Exposed (Lower leg),0.219519,0.286312235372509,Osmosensing_Water_Ion_Transport
+AQP2,0.972400068295383,Whole Blood,0,0,Osmosensing_Water_Ion_Transport
+AQP3,0.685751208161059,Muscle - Skeletal,1.98851,1.57942637024429,Osmosensing_Water_Ion_Transport
+AQP3,0.685751208161059,Heart - Left Ventricle,9.06587,3.33139996565059,Osmosensing_Water_Ion_Transport
+AQP3,0.685751208161059,Heart - Atrial Appendage,6.79134,2.96187147271606,Osmosensing_Water_Ion_Transport
+AQP3,0.685751208161059,Kidney - Cortex,74.8106,6.24432767808932,Osmosensing_Water_Ion_Transport
+AQP3,0.685751208161059,Kidney - Medulla,142.591,7.16582151649646,Osmosensing_Water_Ion_Transport
+AQP3,0.685751208161059,Skin - Not Sun Exposed (Suprapubic),662.885,9.37478954535512,Osmosensing_Water_Ion_Transport
+AQP3,0.685751208161059,Skin - Sun Exposed (Lower leg),520.422,9.02630764457246,Osmosensing_Water_Ion_Transport
+AQP3,0.685751208161059,Whole Blood,5.89083,2.78467776591439,Osmosensing_Water_Ion_Transport
+AQP4,0.76485168973657,Muscle - Skeletal,2.80082,1.926310703375,Osmosensing_Water_Ion_Transport
+AQP4,0.76485168973657,Heart - Left Ventricle,0.477263,0.56292669476792,Osmosensing_Water_Ion_Transport
+AQP4,0.76485168973657,Heart - Atrial Appendage,1.0199,1.0142838706626,Osmosensing_Water_Ion_Transport
+AQP4,0.76485168973657,Kidney - Cortex,0.148869,0.200214303793486,Osmosensing_Water_Ion_Transport
+AQP4,0.76485168973657,Kidney - Medulla,0.17791,0.236229312076725,Osmosensing_Water_Ion_Transport
+AQP4,0.76485168973657,Skin - Not Sun Exposed (Suprapubic),0.0756883,0.10526009165797,Osmosensing_Water_Ion_Transport
+AQP4,0.76485168973657,Skin - Sun Exposed (Lower leg),0.0818886,0.113551955263072,Osmosensing_Water_Ion_Transport
+AQP4,0.76485168973657,Whole Blood,0,0,Osmosensing_Water_Ion_Transport
+AQP5,0.83021988493941,Muscle - Skeletal,0.057562,0.0807422444048446,Osmosensing_Water_Ion_Transport
+AQP5,0.83021988493941,Heart - Left Ventricle,0.259654,0.333027510682437,Osmosensing_Water_Ion_Transport
+AQP5,0.83021988493941,Heart - Atrial Appendage,2.5618,1.83260650939041,Osmosensing_Water_Ion_Transport
+AQP5,0.83021988493941,Kidney - Cortex,1.80869,1.48989740049035,Osmosensing_Water_Ion_Transport
+AQP5,0.83021988493941,Kidney - Medulla,3.07857,2.02806341309553,Osmosensing_Water_Ion_Transport
+AQP5,0.83021988493941,Skin - Not Sun Exposed (Suprapubic),86.8068,6.45626076524479,Osmosensing_Water_Ion_Transport
+AQP5,0.83021988493941,Skin - Sun Exposed (Lower leg),164.104,7.36723126284393,Osmosensing_Water_Ion_Transport
+AQP5,0.83021988493941,Whole Blood,0.0413948,0.0585171080450036,Osmosensing_Water_Ion_Transport
+ATP2A1,0.893041521482284,Muscle - Skeletal,1299.27,10.3445955134663,Ca2_Handling_Vagal_Autonomic
+ATP2A1,0.893041521482284,Heart - Left Ventricle,0.329341,0.410711229448818,Ca2_Handling_Vagal_Autonomic
+ATP2A1,0.893041521482284,Heart - Atrial Appendage,0.442274,0.528345270604996,Ca2_Handling_Vagal_Autonomic
+ATP2A1,0.893041521482284,Kidney - Cortex,0.819806,0.863784660448244,Ca2_Handling_Vagal_Autonomic
+ATP2A1,0.893041521482284,Kidney - Medulla,0.846328,0.884658870393547,Ca2_Handling_Vagal_Autonomic
+ATP2A1,0.893041521482284,Skin - Not Sun Exposed (Suprapubic),1.44157,1.28780914074628,Ca2_Handling_Vagal_Autonomic
+ATP2A1,0.893041521482284,Skin - Sun Exposed (Lower leg),1.63338,1.39691571908961,Ca2_Handling_Vagal_Autonomic
+ATP2A1,0.893041521482284,Whole Blood,0.812293,0.857816219994874,Ca2_Handling_Vagal_Autonomic
+ATP2A2,0.382713677796391,Muscle - Skeletal,1018.44,9.99356115148326,Ca2_Handling_Vagal_Autonomic
+ATP2A2,0.382713677796391,Heart - Left Ventricle,397.236,8.63747983442401,Ca2_Handling_Vagal_Autonomic
+ATP2A2,0.382713677796391,Heart - Atrial Appendage,634.552,9.31186635917966,Ca2_Handling_Vagal_Autonomic
+ATP2A2,0.382713677796391,Kidney - Cortex,20.2479,4.40924835687669,Ca2_Handling_Vagal_Autonomic
+ATP2A2,0.382713677796391,Kidney - Medulla,26.2087,4.76599612283265,Ca2_Handling_Vagal_Autonomic
+ATP2A2,0.382713677796391,Skin - Not Sun Exposed (Suprapubic),64.8091,6.04021518670703,Ca2_Handling_Vagal_Autonomic
+ATP2A2,0.382713677796391,Skin - Sun Exposed (Lower leg),65.981,6.06568000996262,Ca2_Handling_Vagal_Autonomic
+ATP2A2,0.382713677796391,Whole Blood,6.99679,2.99942100244569,Ca2_Handling_Vagal_Autonomic
+CDO1,0.483502773200917,Muscle - Skeletal,4.17418,2.37133024354533,Taurine_Transport_Synthesis
+CDO1,0.483502773200917,Heart - Left Ventricle,3.84189,2.27557030398428,Taurine_Transport_Synthesis
+CDO1,0.483502773200917,Heart - Atrial Appendage,18.9847,4.32082401081506,Taurine_Transport_Synthesis
+CDO1,0.483502773200917,Kidney - Cortex,1.92419,1.54803705381851,Taurine_Transport_Synthesis
+CDO1,0.483502773200917,Kidney - Medulla,2.1167,1.64001929409009,Taurine_Transport_Synthesis
+CDO1,0.483502773200917,Skin - Not Sun Exposed (Suprapubic),3.33237,2.1151564595599,Taurine_Transport_Synthesis
+CDO1,0.483502773200917,Skin - Sun Exposed (Lower leg),3.58422,2.19667628172416,Taurine_Transport_Synthesis
+CDO1,0.483502773200917,Whole Blood,0.232247,0.301291468661494,Taurine_Transport_Synthesis
+CHRM2,0.890615864587768,Muscle - Skeletal,0.00516141,0.007427189671516,Ca2_Handling_Vagal_Autonomic
+CHRM2,0.890615864587768,Heart - Left Ventricle,7.36649,3.06462249473888,Ca2_Handling_Vagal_Autonomic
+CHRM2,0.890615864587768,Heart - Atrial Appendage,10.8092,3.56183932929853,Ca2_Handling_Vagal_Autonomic
+CHRM2,0.890615864587768,Kidney - Cortex,0,0,Ca2_Handling_Vagal_Autonomic
+CHRM2,0.890615864587768,Kidney - Medulla,0.00174857,0.0025204503173697,Ca2_Handling_Vagal_Autonomic
+CHRM2,0.890615864587768,Skin - Not Sun Exposed (Suprapubic),0.0126705,0.018164830264847,Ca2_Handling_Vagal_Autonomic
+CHRM2,0.890615864587768,Skin - Sun Exposed (Lower leg),0.0193579,0.0276606755469728,Ca2_Handling_Vagal_Autonomic
+CHRM2,0.890615864587768,Whole Blood,0,0,Ca2_Handling_Vagal_Autonomic
+CSAD,0.208353323850659,Muscle - Skeletal,6.56179,2.9187277845056,Taurine_Transport_Synthesis
+CSAD,0.208353323850659,Heart - Left Ventricle,7.06625,3.01189812036949,Taurine_Transport_Synthesis
+CSAD,0.208353323850659,Heart - Atrial Appendage,11.6196,3.65759427722351,Taurine_Transport_Synthesis
+CSAD,0.208353323850659,Kidney - Cortex,19.3341,4.34582923251451,Taurine_Transport_Synthesis
+CSAD,0.208353323850659,Kidney - Medulla,29.7867,4.94423532931186,Taurine_Transport_Synthesis
+CSAD,0.208353323850659,Skin - Not Sun Exposed (Suprapubic),34.7194,5.15863594174363,Taurine_Transport_Synthesis
+CSAD,0.208353323850659,Skin - Sun Exposed (Lower leg),31.467,5.02090217846186,Taurine_Transport_Synthesis
+CSAD,0.208353323850659,Whole Blood,16.0937,4.09539280283745,Taurine_Transport_Synthesis
+FMO1,0.760431330877123,Muscle - Skeletal,0.0430797,0.0608493960185839,Taurine_Transport_Synthesis
+FMO1,0.760431330877123,Heart - Left Ventricle,0.17092,0.227642510898126,Taurine_Transport_Synthesis
+FMO1,0.760431330877123,Heart - Atrial Appendage,0.220303,0.287239411987022,Taurine_Transport_Synthesis
+FMO1,0.760431330877123,Kidney - Cortex,17.0121,4.17089448729022,Taurine_Transport_Synthesis
+FMO1,0.760431330877123,Kidney - Medulla,7.62226,3.10806606693012,Taurine_Transport_Synthesis
+FMO1,0.760431330877123,Skin - Not Sun Exposed (Suprapubic),5.79425,2.76431430434083,Taurine_Transport_Synthesis
+FMO1,0.760431330877123,Skin - Sun Exposed (Lower leg),2.86093,1.94894839795542,Taurine_Transport_Synthesis
+FMO1,0.760431330877123,Whole Blood,0.0138727,0.0198765215642118,Taurine_Transport_Synthesis
+KCNJ3,0.804605984442346,Muscle - Skeletal,0.0691677,0.0964881589359576,Ca2_Handling_Vagal_Autonomic
+KCNJ3,0.804605984442346,Heart - Left Ventricle,0.147879,0.198970572936695,Ca2_Handling_Vagal_Autonomic
+KCNJ3,0.804605984442346,Heart - Atrial Appendage,12.8538,3.79220984655652,Ca2_Handling_Vagal_Autonomic
+KCNJ3,0.804605984442346,Kidney - Cortex,2.62004,1.85600563860207,Ca2_Handling_Vagal_Autonomic
+KCNJ3,0.804605984442346,Kidney - Medulla,4.19732,2.37776788875384,Ca2_Handling_Vagal_Autonomic
+KCNJ3,0.804605984442346,Skin - Not Sun Exposed (Suprapubic),0.0779009,0.10822454576149,Ca2_Handling_Vagal_Autonomic
+KCNJ3,0.804605984442346,Skin - Sun Exposed (Lower leg),0.064108,0.0896445823778683,Ca2_Handling_Vagal_Autonomic
+KCNJ3,0.804605984442346,Whole Blood,0.00885591,0.0127201360172797,Ca2_Handling_Vagal_Autonomic
+KCNJ5,0.847848285523111,Muscle - Skeletal,0.0523722,0.0736450431528571,Ca2_Handling_Vagal_Autonomic
+KCNJ5,0.847848285523111,Heart - Left Ventricle,1.80952,1.49032367038509,Ca2_Handling_Vagal_Autonomic
+KCNJ5,0.847848285523111,Heart - Atrial Appendage,6.14347,2.83662504564163,Ca2_Handling_Vagal_Autonomic
+KCNJ5,0.847848285523111,Kidney - Cortex,0.529281,0.612853521191226,Ca2_Handling_Vagal_Autonomic
+KCNJ5,0.847848285523111,Kidney - Medulla,6.29412,2.86673393452196,Ca2_Handling_Vagal_Autonomic
+KCNJ5,0.847848285523111,Skin - Not Sun Exposed (Suprapubic),0.333359,0.41506527089108,Ca2_Handling_Vagal_Autonomic
+KCNJ5,0.847848285523111,Skin - Sun Exposed (Lower leg),0.352614,0.435750191319162,Ca2_Handling_Vagal_Autonomic
+KCNJ5,0.847848285523111,Whole Blood,0.0139717,0.0200173872136287,Ca2_Handling_Vagal_Autonomic
+NFAT5,0.286348094825012,Muscle - Skeletal,4.36352,2.42318013123837,Osmosensing_Water_Ion_Transport
+NFAT5,0.286348094825012,Heart - Left Ventricle,2.82234,1.93445611282541,Osmosensing_Water_Ion_Transport
+NFAT5,0.286348094825012,Heart - Atrial Appendage,4.79219,2.53410892762172,Osmosensing_Water_Ion_Transport
+NFAT5,0.286348094825012,Kidney - Cortex,5.42689,2.68412078001222,Osmosensing_Water_Ion_Transport
+NFAT5,0.286348094825012,Kidney - Medulla,10.3797,3.50839061964809,Osmosensing_Water_Ion_Transport
+NFAT5,0.286348094825012,Skin - Not Sun Exposed (Suprapubic),16.1045,4.09630402664219,Osmosensing_Water_Ion_Transport
+NFAT5,0.286348094825012,Skin - Sun Exposed (Lower leg),17.914,4.2413825967212,Osmosensing_Water_Ion_Transport
+NFAT5,0.286348094825012,Whole Blood,2.65185,1.86862750773712,Osmosensing_Water_Ion_Transport
+RYR1,0.841008484435675,Muscle - Skeletal,423.538,8.72974988361883,Ca2_Handling_Vagal_Autonomic
+RYR1,0.841008484435675,Heart - Left Ventricle,0.182964,0.242406170202014,Ca2_Handling_Vagal_Autonomic
+RYR1,0.841008484435675,Heart - Atrial Appendage,0.297147,0.37534198317768,Ca2_Handling_Vagal_Autonomic
+RYR1,0.841008484435675,Kidney - Cortex,0.20244,0.265964907415634,Ca2_Handling_Vagal_Autonomic
+RYR1,0.841008484435675,Kidney - Medulla,0.738543,0.79787875019443,Ca2_Handling_Vagal_Autonomic
+RYR1,0.841008484435675,Skin - Not Sun Exposed (Suprapubic),2.99287,1.99742610142039,Ca2_Handling_Vagal_Autonomic
+RYR1,0.841008484435675,Skin - Sun Exposed (Lower leg),2.64248,1.86492105081277,Ca2_Handling_Vagal_Autonomic
+RYR1,0.841008484435675,Whole Blood,0.216994,0.28332205532232,Ca2_Handling_Vagal_Autonomic
+RYR2,0.714755881761331,Muscle - Skeletal,0.087329,0.120788531766132,Ca2_Handling_Vagal_Autonomic
+RYR2,0.714755881761331,Heart - Left Ventricle,82.295,6.38015799153816,Ca2_Handling_Vagal_Autonomic
+RYR2,0.714755881761331,Heart - Atrial Appendage,75.7782,6.26262483270294,Ca2_Handling_Vagal_Autonomic
+RYR2,0.714755881761331,Kidney - Cortex,0.063504,0.0888254595038614,Ca2_Handling_Vagal_Autonomic
+RYR2,0.714755881761331,Kidney - Medulla,0.178313,0.23672281893677,Ca2_Handling_Vagal_Autonomic
+RYR2,0.714755881761331,Skin - Not Sun Exposed (Suprapubic),0.306994,0.386252518187582,Ca2_Handling_Vagal_Autonomic
+RYR2,0.714755881761331,Skin - Sun Exposed (Lower leg),0.564551,0.645748687180856,Ca2_Handling_Vagal_Autonomic
+RYR2,0.714755881761331,Whole Blood,0.0426948,0.0603169383367574,Ca2_Handling_Vagal_Autonomic
+SLC12A1,0.970676012589204,Muscle - Skeletal,0.00878183,0.0126141954447395,Osmosensing_Water_Ion_Transport
+SLC12A1,0.970676012589204,Heart - Left Ventricle,0,0,Osmosensing_Water_Ion_Transport
+SLC12A1,0.970676012589204,Heart - Atrial Appendage,0.00717981,0.0103212680893202,Osmosensing_Water_Ion_Transport
+SLC12A1,0.970676012589204,Kidney - Cortex,28.8841,4.90130618959706,Osmosensing_Water_Ion_Transport
+SLC12A1,0.970676012589204,Kidney - Medulla,374.901,8.55420894312618,Osmosensing_Water_Ion_Transport
+SLC12A1,0.970676012589204,Skin - Not Sun Exposed (Suprapubic),0.0136995,0.0196300447367135,Osmosensing_Water_Ion_Transport
+SLC12A1,0.970676012589204,Skin - Sun Exposed (Lower leg),0.0176121,0.0251877303204108,Osmosensing_Water_Ion_Transport
+SLC12A1,0.970676012589204,Whole Blood,0.0119736,0.0171716540185105,Osmosensing_Water_Ion_Transport
+SLC12A2,0.370898991427859,Muscle - Skeletal,6.0034,2.80805548952485,Osmosensing_Water_Ion_Transport
+SLC12A2,0.370898991427859,Heart - Left Ventricle,3.91261,2.29648971163135,Osmosensing_Water_Ion_Transport
+SLC12A2,0.370898991427859,Heart - Atrial Appendage,3.42877,2.14690607546313,Osmosensing_Water_Ion_Transport
+SLC12A2,0.370898991427859,Kidney - Cortex,2.79033,1.92232346017416,Osmosensing_Water_Ion_Transport
+SLC12A2,0.370898991427859,Kidney - Medulla,3.42694,2.14630982017419,Osmosensing_Water_Ion_Transport
+SLC12A2,0.370898991427859,Skin - Not Sun Exposed (Suprapubic),27.3151,4.82349971986558,Osmosensing_Water_Ion_Transport
+SLC12A2,0.370898991427859,Skin - Sun Exposed (Lower leg),46.6233,5.57359568879844,Osmosensing_Water_Ion_Transport
+SLC12A2,0.370898991427859,Whole Blood,0.483363,0.568871688970162,Osmosensing_Water_Ion_Transport
+SLC6A13,0.805892970467091,Muscle - Skeletal,0.202067,0.265517310253665,Taurine_Transport_Synthesis
+SLC6A13,0.805892970467091,Heart - Left Ventricle,0.888024,0.916877103926932,Taurine_Transport_Synthesis
+SLC6A13,0.805892970467091,Heart - Atrial Appendage,1.24262,1.16518518415145,Taurine_Transport_Synthesis
+SLC6A13,0.805892970467091,Kidney - Cortex,38.8632,5.31698562139216,Taurine_Transport_Synthesis
+SLC6A13,0.805892970467091,Kidney - Medulla,22.5177,4.55567506829096,Taurine_Transport_Synthesis
+SLC6A13,0.805892970467091,Skin - Not Sun Exposed (Suprapubic),0.0977787,0.134587252347783,Taurine_Transport_Synthesis
+SLC6A13,0.805892970467091,Skin - Sun Exposed (Lower leg),0.0686988,0.095855303970018,Taurine_Transport_Synthesis
+SLC6A13,0.805892970467091,Whole Blood,0.114211,0.156022464121949,Taurine_Transport_Synthesis
+SLC6A6,0.411747925906814,Muscle - Skeletal,20.0531,4.39596077593869,Taurine_Transport_Synthesis
+SLC6A6,0.411747925906814,Heart - Left Ventricle,7.48947,3.08567448873248,Taurine_Transport_Synthesis
+SLC6A6,0.411747925906814,Heart - Atrial Appendage,21.8191,4.51216998681449,Taurine_Transport_Synthesis
+SLC6A6,0.411747925906814,Kidney - Cortex,17.2521,4.18999055807399,Taurine_Transport_Synthesis
+SLC6A6,0.411747925906814,Kidney - Medulla,14.3019,3.9356388948897,Taurine_Transport_Synthesis
+SLC6A6,0.411747925906814,Skin - Not Sun Exposed (Suprapubic),30.0068,4.9545127378212,Taurine_Transport_Synthesis
+SLC6A6,0.411747925906814,Skin - Sun Exposed (Lower leg),35.2915,5.18155978239733,Taurine_Transport_Synthesis
+SLC6A6,0.411747925906814,Whole Blood,96.0388,6.60048980481865,Taurine_Transport_Synthesis

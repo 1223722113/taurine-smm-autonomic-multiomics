@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this multi-omics and Mendelian randomization pipeline, please cite this repository."
+title: "Taurine Transport (SLC6A6), Skeletal Muscle Mass, Osmotic-Solute Homeostasis, and Cardiac Vagal Recovery: Multi-Omics and Mendelian Randomization Pipeline"
+authors:
+  - alias: "1223722113"
+version: "2.0.0"
+date-released: "2026-12-23"
+license: MIT
+repository-code: "https://github.com/1223722113/taurine-smm-autonomic-multiomics"

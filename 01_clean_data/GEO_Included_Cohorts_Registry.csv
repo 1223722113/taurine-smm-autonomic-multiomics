@@ -1,0 +1,5 @@
+GSE_ID,Tissue,Modality,Paradigm
+GSE107934,Vastus_Lateralis,RNAseq_NCBI_Counts,Acute_Aerobic_1h_4h
+GSE120862,Vastus_Lateralis,RNAseq_NCBI_Counts,Acute_1h_4h_and_8wk_Endurance
+GSE28422,Vastus_Lateralis,Microarray_GPL570,Acute_and_12wk_Endurance
+GSE117070,Whole_Blood,Microarray_Paired,Acute_and_Chronic_Endurance

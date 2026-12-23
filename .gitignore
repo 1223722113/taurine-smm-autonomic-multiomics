@@ -1,0 +1,21 @@
+# Large raw cache & intermediate binary matrices
+00_raw_data/*/*
+!00_raw_data/*/.gitkeep
+01_clean_data/*.rds
+*.rds
+*.RData
+.Rhistory
+.Rproj.user/
+
+# Local manuscript / document drafts (never tracked)
+04_manuscript/
+*.docx
+*.doc
+~$*
+scripts/06_build_manuscript_docx.py
+
+# Python & OS artifacts
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

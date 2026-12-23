@@ -1,0 +1,85 @@
+Gene,Tissue,nTPM,Log2_nTPM,Module
+ADRB1,heart muscle,20.3,4.41278152533848,Ca2_Handling_Vagal_Autonomic
+ADRB1,kidney,1,1,Ca2_Handling_Vagal_Autonomic
+ADRB1,skeletal muscle,2.2,1.67807190511264,Ca2_Handling_Vagal_Autonomic
+ADRB1,skin,0.4,0.485426827170242,Ca2_Handling_Vagal_Autonomic
+AQP1,heart muscle,268.8,8.07574653806091,Osmosensing_Water_Ion_Transport
+AQP1,kidney,488.8,8.93604896367662,Osmosensing_Water_Ion_Transport
+AQP1,skeletal muscle,186.4,7.54997714277183,Osmosensing_Water_Ion_Transport
+AQP1,skin,120.4,6.92362461136832,Osmosensing_Water_Ion_Transport
+AQP2,heart muscle,1.4,1.26303440583379,Osmosensing_Water_Ion_Transport
+AQP2,kidney,450.4,8.81826260830447,Osmosensing_Water_Ion_Transport
+AQP2,skeletal muscle,0,0,Osmosensing_Water_Ion_Transport
+AQP2,skin,0.2,0.263034405833794,Osmosensing_Water_Ion_Transport
+AQP3,heart muscle,33,5.08746284125034,Osmosensing_Water_Ion_Transport
+AQP3,kidney,151.2,7.24982454861618,Osmosensing_Water_Ion_Transport
+AQP3,skeletal muscle,5.2,2.63226821549951,Osmosensing_Water_Ion_Transport
+AQP3,skin,554.4,9.11738336693148,Osmosensing_Water_Ion_Transport
+AQP4,heart muscle,2.6,1.84799690655495,Osmosensing_Water_Ion_Transport
+AQP4,kidney,2.2,1.67807190511264,Osmosensing_Water_Ion_Transport
+AQP4,skeletal muscle,56.3,5.84046323386954,Osmosensing_Water_Ion_Transport
+AQP4,skin,0.1,0.137503523749935,Osmosensing_Water_Ion_Transport
+AQP5,heart muscle,3.9,2.29278174922785,Osmosensing_Water_Ion_Transport
+AQP5,kidney,1.4,1.26303440583379,Osmosensing_Water_Ion_Transport
+AQP5,skeletal muscle,0.2,0.263034405833794,Osmosensing_Water_Ion_Transport
+AQP5,skin,107.3,6.75888943272097,Osmosensing_Water_Ion_Transport
+ATP2A1,heart muscle,1,1,Ca2_Handling_Vagal_Autonomic
+ATP2A1,kidney,1.1,1.0703893278914,Ca2_Handling_Vagal_Autonomic
+ATP2A1,skeletal muscle,7723.9,12.9153005418943,Ca2_Handling_Vagal_Autonomic
+ATP2A1,skin,2.1,1.63226821549951,Ca2_Handling_Vagal_Autonomic
+ATP2A2,heart muscle,941.9,9.88096096263254,Ca2_Handling_Vagal_Autonomic
+ATP2A2,kidney,32.2,5.05311133645956,Ca2_Handling_Vagal_Autonomic
+ATP2A2,skeletal muscle,2675.7,11.386239737886,Ca2_Handling_Vagal_Autonomic
+ATP2A2,skin,41.6,5.41278152533848,Ca2_Handling_Vagal_Autonomic
+CDO1,heart muscle,30.6,4.98185265328974,Taurine_Transport_Synthesis
+CDO1,kidney,3.3,2.10433665981474,Taurine_Transport_Synthesis
+CDO1,skeletal muscle,9.9,3.44625622988956,Taurine_Transport_Synthesis
+CDO1,skin,3.5,2.16992500144231,Taurine_Transport_Synthesis
+CHRM2,heart muscle,33.8,5.12101540096137,Ca2_Handling_Vagal_Autonomic
+CHRM2,kidney,0,0,Ca2_Handling_Vagal_Autonomic
+CHRM2,skeletal muscle,0,0,Ca2_Handling_Vagal_Autonomic
+CHRM2,skin,0.1,0.137503523749935,Ca2_Handling_Vagal_Autonomic
+CSAD,heart muscle,22.7,4.5668151540109,Taurine_Transport_Synthesis
+CSAD,kidney,32.9,5.08321336824898,Taurine_Transport_Synthesis
+CSAD,skeletal muscle,17.8,4.23266075679028,Taurine_Transport_Synthesis
+CSAD,skin,55.2,5.81249822533356,Taurine_Transport_Synthesis
+FMO1,heart muscle,0.7,0.765534746362977,Taurine_Transport_Synthesis
+FMO1,kidney,185.7,7.54457811733884,Taurine_Transport_Synthesis
+FMO1,skeletal muscle,0.1,0.137503523749935,Taurine_Transport_Synthesis
+FMO1,skin,9.9,3.44625622988956,Taurine_Transport_Synthesis
+KCNJ3,heart muscle,14.1,3.91647664443772,Ca2_Handling_Vagal_Autonomic
+KCNJ3,kidney,9.8,3.43295940727611,Ca2_Handling_Vagal_Autonomic
+KCNJ3,skeletal muscle,4.9,2.56071495447448,Ca2_Handling_Vagal_Autonomic
+KCNJ3,skin,0.1,0.137503523749935,Ca2_Handling_Vagal_Autonomic
+KCNJ5,heart muscle,8,3.16992500144231,Ca2_Handling_Vagal_Autonomic
+KCNJ5,kidney,6.8,2.96347412397489,Ca2_Handling_Vagal_Autonomic
+KCNJ5,skeletal muscle,0.3,0.37851162325373,Ca2_Handling_Vagal_Autonomic
+KCNJ5,skin,0.4,0.485426827170242,Ca2_Handling_Vagal_Autonomic
+NFAT5,heart muscle,1.7,1.43295940727611,Osmosensing_Water_Ion_Transport
+NFAT5,kidney,2.5,1.8073549220576,Osmosensing_Water_Ion_Transport
+NFAT5,skeletal muscle,2.1,1.63226821549951,Osmosensing_Water_Ion_Transport
+NFAT5,skin,2.8,1.92599941855622,Osmosensing_Water_Ion_Transport
+RYR1,heart muscle,0.6,0.678071905112638,Ca2_Handling_Vagal_Autonomic
+RYR1,kidney,1.3,1.20163386116965,Ca2_Handling_Vagal_Autonomic
+RYR1,skeletal muscle,1065.7,10.0589387725692,Ca2_Handling_Vagal_Autonomic
+RYR1,skin,9.5,3.39231742277876,Ca2_Handling_Vagal_Autonomic
+RYR2,heart muscle,137.9,7.11790278909403,Ca2_Handling_Vagal_Autonomic
+RYR2,kidney,0.1,0.137503523749935,Ca2_Handling_Vagal_Autonomic
+RYR2,skeletal muscle,0.2,0.263034405833794,Ca2_Handling_Vagal_Autonomic
+RYR2,skin,0.4,0.485426827170242,Ca2_Handling_Vagal_Autonomic
+SLC12A1,heart muscle,0,0,Osmosensing_Water_Ion_Transport
+SLC12A1,kidney,664.4,9.3780780559955,Osmosensing_Water_Ion_Transport
+SLC12A1,skeletal muscle,0,0,Osmosensing_Water_Ion_Transport
+SLC12A1,skin,0,0,Osmosensing_Water_Ion_Transport
+SLC12A2,heart muscle,5.7,2.74416109557041,Osmosensing_Water_Ion_Transport
+SLC12A2,kidney,6.1,2.82781902461732,Osmosensing_Water_Ion_Transport
+SLC12A2,skeletal muscle,14.4,3.94485844580754,Osmosensing_Water_Ion_Transport
+SLC12A2,skin,26.7,4.79181407116183,Osmosensing_Water_Ion_Transport
+SLC6A13,heart muscle,2.4,1.76553474636298,Taurine_Transport_Synthesis
+SLC6A13,kidney,142.8,7.16791986555194,Taurine_Transport_Synthesis
+SLC6A13,skeletal muscle,0.5,0.584962500721156,Taurine_Transport_Synthesis
+SLC6A13,skin,0.2,0.263034405833794,Taurine_Transport_Synthesis
+SLC6A6,heart muscle,26.2,4.76553474636298,Taurine_Transport_Synthesis
+SLC6A6,kidney,13.2,3.82781902461732,Taurine_Transport_Synthesis
+SLC6A6,skeletal muscle,29.9,4.94953493301701,Taurine_Transport_Synthesis
+SLC6A6,skin,19.5,4.35755200461808,Taurine_Transport_Synthesis
