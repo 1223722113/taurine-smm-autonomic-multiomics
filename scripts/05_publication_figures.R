@@ -1,7 +1,9 @@
 # ==============================================================================
-# Script: 05_publication_figures.R (v2 Audited)
-# Purpose: Stage 4 - Publication-grade vector PDF + 600 DPI PNG/TIFF Figures 1-5
-#          NPG & Viridis colorblind-safe academic palettes, clean sans typography
+# Script: 05_publication_figures.R (v3 Peer-Review Audited)
+# Purpose: Stage 5 - Publication-grade vector PDF + 600 DPI PNG/TIFF Figures 1-5
+#          100% aligned with v3 Two-Stage Meta-Analysis, 4-Organ Seurat v5 scRNA,
+#          rmcorr, Dual-DB GSEA, Positive-Oriented 2SMR, GTEx SLC6A6 cis-eQTL MR,
+#          PP.H0..H4 Colocalization Power Audit, and Collider-Free 4-Exposure MVMR
 # Style: Flat linear execution (ZERO curly braces)
 # ==============================================================================
 
@@ -12,16 +14,31 @@ suppressPackageStartupMessages(library(viridis))
 suppressPackageStartupMessages(library(ggridges))
 suppressPackageStartupMessages(library(ggrepel))
 
-theme_pub <- theme_classic(base_size = 11, base_family = "sans") +
+# Prevent namespace masking of dplyr verbs
+select       <- dplyr::select
+filter       <- dplyr::filter
+mutate       <- dplyr::mutate
+rename       <- dplyr::rename
+arrange      <- dplyr::arrange
+summarise    <- dplyr::summarise
+distinct     <- dplyr::distinct
+slice_head   <- dplyr::slice_head
+slice_sample <- dplyr::slice_sample
+count        <- dplyr::count
+
+dir.create("03_figures", showWarnings = FALSE, recursive = TRUE)
+
+theme_pub <- theme_classic(base_size = 10.5, base_family = "sans") +
   theme(
-    plot.title       = element_text(face = "bold", size = 11.5, hjust = 0),
-    plot.subtitle    = element_text(size = 9.5, color = "#4A4A4A"),
-    axis.title       = element_text(face = "bold", size = 10.5),
-    axis.text        = element_text(color = "black", size = 9.5),
-    strip.background = element_rect(fill = "#F2F4F7", color = NA),
-    strip.text       = element_text(face = "bold", size = 9.5),
+    plot.title       = element_text(face = "bold", size = 11.2, hjust = 0),
+    plot.subtitle    = element_text(size = 9.0, color = "#475467"),
+    axis.title       = element_text(face = "bold", size = 10.0),
+    axis.text        = element_text(color = "black", size = 8.8),
+    strip.background = element_rect(fill = "#F2F4F7", color = "#D0D5DD", linewidth = 0.35),
+    strip.text       = element_text(face = "bold", size = 8.8),
     legend.position  = "bottom",
-    legend.title     = element_text(face = "bold", size = 9.5)
+    legend.title     = element_text(face = "bold", size = 9.0),
+    legend.text      = element_text(size = 8.5)
   )
 
 save_pub_fig <- function(plot_obj, filename_stem, w, h) invisible(list(
@@ -31,239 +48,602 @@ save_pub_fig <- function(plot_obj, filename_stem, w, h) invisible(list(
 ))
 
 # ==============================================================================
-# FIGURE 1: Multi-Omic Architecture + GTEx/HPA Cross-Tissue & scRNA-seq Atlas
+# FIGURE 1: Architecture + GTEx v8 (incl. Liver) + Genuine 4-Organ Seurat UMAP & DotPlot
 # ==============================================================================
 gtex_long  <- fread("01_clean_data/gtex_target_panel_tpm.csv")
-hpa_long   <- fread("01_clean_data/hpa_target_panel_ntpm.csv")
-scrna_file <- "01_clean_data/scrna_celltype_dotplot_data.csv"
+scrna_dot  <- fread("01_clean_data/scrna_celltype_dotplot_data.csv")
+scrna_umap <- fread("01_clean_data/scrna_umap_coordinates.csv")
+
+scrna_qc   <- fread("02_results_tables/Table_scRNA_QC_CellCounts.csv")
+n_cells_total <- format(sum(scrna_qc$PostQC_Cells), big.mark = ",")
+n_celltypes   <- nrow(distinct(scrna_dot, Organ, Cell_Type))
 
 tier_labels <- c(
-  "Tier 1: Spatial & Single-Cell Atlas\n(GTEx v8 / HPA / Multi-Organ scRNA)",
-  "Tier 2: Human Exercise Dynamics\n(Paired GEO ComBat, LMM & ssGSEA)",
-  "Tier 3: Human Genetic Causality\n(Non-UKB 2SMR, MVMR & cis-Coloc)"
+  paste0("Tier 1: Multi-Organ Bulk & Single-Cell Atlas\nGTEx v8 (9 Tissues incl. Liver Control), HPA\n& 4-Organ Adult Human Seurat v5 sc/snRNA-seq (", n_cells_total, " Cells)"),
+  "Tier 2: Paired Human Exercise Meta-Analysis\n6 Curated GEO Cohorts (VL & Leukocytes/PBMCs)\nWithin-Cohort Paired limma + Random-Effects rma & rmcorr",
+  "Tier 3: STROBE-MR & Drug-Target Genetics\nOriented Plasma Taurine 2SMR, GTEx SLC6A6 cis-eQTL MR,\nCollider-Free 4-Exposure MVMR (eGFRcys + Height) & Coloc"
 )
 
 p1_banner <- tibble(Step = factor(tier_labels, levels = tier_labels), x = c(1, 2, 3), y = c(1, 1, 1)) |>
   ggplot(aes(x = x, y = y, fill = Step)) +
-  geom_tile(width = 0.88, height = 0.68, color = "#1D2939", linewidth = 0.5, alpha = 0.94) +
-  geom_text(aes(label = Step), color = "white", fontface = "bold", size = 3.4, lineheight = 1.15) +
+  geom_tile(width = 0.92, height = 0.78, color = "#1D2939", linewidth = 0.5, alpha = 0.95) +
+  geom_text(aes(label = Step), color = "white", fontface = "bold", size = 3.05, lineheight = 1.12) +
   scale_fill_manual(values = c("#3C5488", "#00A087", "#E64B35")) +
-  coord_cartesian(xlim = c(0.4, 3.6), ylim = c(0.55, 1.45)) +
-  labs(title = "A   Three-Tier Integrative Multi-Omics & Human Genetic Causality Architecture") +
+  coord_cartesian(xlim = c(0.45, 3.55), ylim = c(0.50, 1.50)) +
+  labs(title = "A   Three-Tier Integrative Multi-Omics & STROBE-MR Human Genetic Architecture") +
   theme_void(base_family = "sans") +
-  theme(plot.title = element_text(face = "bold", size = 12), legend.position = "none")
+  theme(plot.title = element_text(face = "bold", size = 11.8, margin = margin(b = 4)), legend.position = "none")
+
+tissue_short_map <- c(
+  "Muscle - Skeletal"                   = "Skeletal Muscle",
+  "Liver"                               = "Liver (Synth Ctrl)",
+  "Heart - Left Ventricle"              = "Heart (LV)",
+  "Heart - Atrial Appendage"            = "Heart (Atrial)",
+  "Kidney - Cortex"                     = "Kidney (Cortex)",
+  "Kidney - Medulla"                    = "Kidney (Medulla)",
+  "Skin - Sun Exposed (Lower leg)"      = "Skin (Lower Leg)",
+  "Skin - Not Sun Exposed (Suprapubic)" = "Skin (Suprapubic)",
+  "Whole Blood"                         = "Whole Blood"
+)
 
 gtex_long_plot <- gtex_long |>
   mutate(
-    Module_Short = case_when(
-      Module == "Taurine_Transport_Synthesis" ~ "Taurine\nTransport",
-      Module == "Osmosensing_Water_Ion_Transport" ~ "Osmosensing\n& Aquaporins",
-      TRUE ~ "SR Ca2+ &\nAutonomic"
+    Tissue_Clean = factor(recode(Tissue, !!!tissue_short_map), levels = unname(tissue_short_map)),
+    Module_Short = factor(
+      case_when(
+        Module == "Taurine_Transport_Synthesis"     ~ "Taurine\nTransp/Synth",
+        Module == "Osmosensing_Water_Ion_Transport" ~ "Osmosensing\n& Channels",
+        TRUE                                        ~ "SR Ca2+ &\nAutonomic"
+      ),
+      levels = c("Taurine\nTransp/Synth", "Osmosensing\n& Channels", "SR Ca2+ &\nAutonomic")
     )
   )
 
-p1_gtex <- ggplot(gtex_long_plot, aes(x = Tissue, y = fct_rev(factor(Gene, levels = unique(Gene))), fill = Log2_TPM)) +
-  geom_tile(color = "white", linewidth = 0.35) +
+gene_order_21 <- unique(gtex_long$Gene)
+
+p1_gtex <- ggplot(gtex_long_plot, aes(x = Tissue_Clean, y = fct_rev(factor(Gene, levels = gene_order_21)), fill = Log2_TPM)) +
+  geom_tile(color = "white", linewidth = 0.3) +
   scale_fill_viridis_c(
     option = "mako",
     direction = -1,
     name = "GTEx log2(TPM+1)",
-    guide = guide_colorbar(barwidth = unit(4.6, "cm"), barheight = unit(0.38, "cm"), title.position = "top", title.hjust = 0.5)
+    guide = guide_colorbar(barwidth = unit(4.2, "cm"), barheight = unit(0.34, "cm"), title.position = "top", title.hjust = 0.5)
   ) +
   facet_grid(Module_Short ~ ., scales = "free_y", space = "free_y") +
-  labs(title = "B   GTEx v8 Cross-Tissue Baseline Abundance", x = NULL, y = NULL) +
+  labs(
+    title = "B   GTEx v8 Cross-Tissue Baseline Abundance (9 Tissues incl. Hepatic Biosynthesis Control)",
+    x = NULL, y = NULL
+  ) +
   theme_pub +
-  theme(axis.text.x = element_text(angle = 32, hjust = 1), strip.text.y = element_text(size = 8.2, lineheight = 0.95))
+  theme(axis.text.x = element_text(angle = 32, hjust = 1, size = 8.4), strip.text.y = element_text(size = 8.0, lineheight = 0.95))
 
-p1_right <- if (file.exists(scrna_file) && file.info(scrna_file)$size > 50) fread(scrna_file) |>
-  ggplot(aes(x = paste0(Organ, ":C", Cell_Cluster), y = fct_rev(factor(Gene)), size = pct.exp, color = avg.exp.scaled)) +
-  geom_point() +
+organ_pretty <- c(
+  "Skeletal_Muscle"    = "Adult Skeletal Muscle (GSE147457 adult/143704)",
+  "Skin_Eccrine_Gland" = "Skin & Eccrine Gland (GSE221927/130973)",
+  "Kidney"             = "Adult Kidney (GSE131882)",
+  "Heart_Myocardium"   = "Adult Myocardium Stroma (GSE109816)"
+)
+
+umap_plot_df <- scrna_umap |>
+  mutate(Organ_Label = factor(recode(Organ, !!!organ_pretty), levels = unname(organ_pretty)))
+
+umap_centroids <- umap_plot_df |>
+  group_by(Organ_Label, Cell_Type) |>
+  summarise(UMAP_1 = median(UMAP_1), UMAP_2 = median(UMAP_2), .groups = "drop")
+
+p1_umap <- ggplot(umap_plot_df, aes(x = UMAP_1, y = UMAP_2, color = SLC6A6_Expr)) +
+  geom_point(size = 0.45, alpha = 0.72) +
+  ggrepel::geom_label_repel(
+    data = umap_centroids,
+    aes(x = UMAP_1, y = UMAP_2, label = Cell_Type),
+    inherit.aes = FALSE,
+    size = 2.15,
+    fontface = "bold",
+    fill = alpha("white", 0.82),
+    label.size = 0.15,
+    box.padding = 0.18,
+    point.padding = 0.1,
+    max.overlaps = 30,
+    seed = 42
+  ) +
   scale_color_viridis_c(
     option = "rocket",
     direction = -1,
-    name = "Scaled Expr",
-    guide = guide_colorbar(barwidth = unit(4.6, "cm"), barheight = unit(0.38, "cm"), title.position = "top", title.hjust = 0.5)
+    name = "Normalized SLC6A6 Expr",
+    guide = guide_colorbar(barwidth = unit(4.0, "cm"), barheight = unit(0.34, "cm"), title.position = "top", title.hjust = 0.5)
   ) +
-  scale_size_continuous(range = c(1.0, 5.5), name = "% Expressing") +
-  labs(title = "C   Multi-Organ scRNA-seq Cell-Cluster Specificity", x = NULL, y = NULL) +
+  facet_wrap(~ Organ_Label, scales = "free", ncol = 2) +
+  labs(
+    title = "C   Multi-Organ Human Single-Cell / Single-Nucleus UMAP & Annotated Lineages",
+    x = "UMAP Dimension 1", y = "UMAP Dimension 2"
+  ) +
   theme_pub +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 8)) else ggplot(hpa_long, aes(x = Tissue, y = fct_rev(factor(Gene)), size = Log2_nTPM, color = Log2_nTPM)) +
+  theme(strip.text = element_text(size = 8.0), axis.text = element_text(size = 7.6))
+
+core_dot_genes <- c("SLC6A6", "SLC6A13", "CSAD", "CDO1", "NFAT5", "AQP1", "AQP3", "AQP4", "AQP5", "SLC12A2", "ATP2A1", "ATP2A2", "RYR1")
+organ_short2 <- c(
+  "Skeletal_Muscle"    = "Sk.Muscle",
+  "Skin_Eccrine_Gland" = "Skin/Eccrine",
+  "Kidney"             = "Kidney",
+  "Heart_Myocardium"   = "Heart"
+)
+
+dot_plot_df <- scrna_dot |>
+  filter(Gene %in% core_dot_genes) |>
+  mutate(
+    Organ_Short = factor(recode(Organ, !!!organ_short2), levels = unname(organ_short2)),
+    Gene_Fac    = fct_rev(factor(Gene, levels = core_dot_genes)),
+    Scaled_Cap  = pmin(pmax(avg.exp.scaled, -1.5), 2.5)
+  )
+
+p1_dot <- ggplot(dot_plot_df, aes(x = Cell_Type, y = Gene_Fac, size = pct.exp, color = Scaled_Cap)) +
   geom_point() +
   scale_color_viridis_c(
-    option = "rocket",
+    option = "magma",
     direction = -1,
-    name = "HPA log2(nTPM+1)",
-    guide = guide_colorbar(barwidth = unit(4.8, "cm"), barheight = unit(0.38, "cm"), title.position = "top", title.hjust = 0.5)
+    name = "Scaled Mean Expr",
+    guide = guide_colorbar(barwidth = unit(3.8, "cm"), barheight = unit(0.34, "cm"), title.position = "top", title.hjust = 0.5)
   ) +
-  scale_size_continuous(range = c(1.8, 6.5), guide = "none") +
-  labs(title = "C   HPA Consensus Organ Cross-Validation Dot-Plot", x = NULL, y = NULL) +
+  scale_size_continuous(range = c(0.6, 4.8), breaks = c(5, 25, 50, 75), name = "% Cells Expressing") +
+  facet_grid(. ~ Organ_Short, scales = "free_x", space = "free_x") +
+  labs(
+    title = paste0("D   Single-Cell Lineage Specificity & SLC6A6 / AQP5 / NFAT5 Compartmentalization Across ", n_celltypes, " Annotated Cell Types"),
+    x = NULL, y = NULL
+  ) +
   theme_pub +
-  theme(axis.text.x = element_text(angle = 32, hjust = 1))
+  theme(axis.text.x = element_text(angle = 38, hjust = 1, size = 7.8), strip.text.x = element_text(size = 8.4))
 
-fig1 <- p1_banner / (p1_gtex | p1_right) + plot_layout(heights = c(0.17, 0.83))
-save_pub_fig(fig1, "Figure1_CrossTissue_scRNA_Atlas", 14.0, 10.8)
+fig1 <- p1_banner / (p1_gtex | p1_umap) / p1_dot + plot_layout(heights = c(0.13, 0.47, 0.40))
+save_pub_fig(fig1, "Figure1_CrossTissue_scRNA_Atlas", 14.5, 12.5)
 
 # ==============================================================================
-# FIGURE 2: Paired Human Exercise Dynamics (SLC6A6 & NFAT5 Score + LMM Forest)
+# FIGURE 2: Within-Subject Paired Exercise Trajectories, ssGSEA Modules & Meta Forest
 # ==============================================================================
 paired_long <- fread("01_clean_data/geo_paired_target_long.csv")
-gsva_long   <- fread("01_clean_data/gsva_sample_scores_long.csv")
-lmm_tbl     <- fread("02_results_tables/Table2_GEO_Paired_LMM_TargetGenes.csv")
+gsva_stats  <- fread("02_results_tables/GSVA_Paired_Scores_Stats.csv")
+meta_tbl    <- fread("02_results_tables/Table2_GEO_Paired_Meta_TargetGenes.csv")
 
-tp_labels <- c(
-  "PRE" = "Pre\n(Base)",
-  "ACUTE_POST" = "Acute\n(0-4 h)",
-  "CHRONIC_POST" = "Chronic\n(>=4 wk)"
+contrast_short <- c(
+  "Acute_Aerobic_1h_vs_PRE"        = "AE 1h\n(VL)",
+  "Acute_Aerobic_4h_vs_PRE"        = "AE 4h\n(VL)",
+  "Chronic_Endurance_vs_PRE"       = "Endur >=4wk",
+  "Acute_Resistance_1h_vs_PRE"     = "RE 1h\n(VL)",
+  "Acute_Resistance_4h_vs_PRE"     = "RE 4h\n(VL)",
+  "Chronic_Resistance_12wk_vs_PRE" = "RE 12wk\n(VL)",
+  "Acute_Aerobic_vs_PRE"           = "AE Acute\n(WBC)"
 )
 
-tissue_labels <- c(
-  "Vastus_Lateralis" = "Vastus Lateralis",
-  "Whole_Blood" = "Whole Blood"
-)
+slc6a6_delta <- paired_long |>
+  filter(Gene == "SLC6A6", Role == "POST") |>
+  mutate(
+    Panel_Group = case_when(
+      Tissue == "Vastus_Lateralis" & Modality_Class == "Aerobic_Endurance"     ~ "Vastus Lateralis\n(Primary Aerobic)",
+      Tissue == "Vastus_Lateralis" & Modality_Class == "Resistance_Comparator" ~ "Vastus Lateralis\n(Young Resistance)",
+      TRUE                                                                     ~ "Circulating WBC/PBMC\n(Aerobic)"
+    ),
+    Panel_Group = factor(Panel_Group, levels = c("Vastus Lateralis\n(Primary Aerobic)", "Vastus Lateralis\n(Young Resistance)", "Circulating WBC/PBMC\n(Aerobic)")),
+    Contrast_Lbl = factor(
+      case_when(
+        Contrast == "Acute_Aerobic_1h_vs_PRE"        ~ "1h Post",
+        Contrast == "Acute_Aerobic_4h_vs_PRE"        ~ "4h Post",
+        Contrast == "Chronic_Endurance_vs_PRE" & Tissue == "Vastus_Lateralis" ~ "8-20wk\nTrain",
+        Contrast == "Acute_Resistance_1h_vs_PRE"     ~ "1h Post",
+        Contrast == "Acute_Resistance_4h_vs_PRE"     ~ "4h Post",
+        Contrast == "Chronic_Resistance_12wk_vs_PRE" ~ "12wk\nTrain",
+        Contrast == "Acute_Aerobic_vs_PRE"           ~ "Acute\nPost",
+        TRUE                                         ~ "Chronic\nTrain"
+      ),
+      levels = c("1h Post", "4h Post", "8-20wk\nTrain", "12wk\nTrain", "Acute\nPost", "Chronic\nTrain")
+    )
+  )
 
-p2_slc6a6 <- paired_long |>
-  filter(Gene == "SLC6A6") |>
-  mutate(Timepoint_Class = factor(Timepoint_Class, levels = c("PRE", "ACUTE_POST", "CHRONIC_POST"))) |>
-  ggplot(aes(x = Timepoint_Class, y = Log2_Expr, fill = Timepoint_Class)) +
-  geom_boxplot(width = 0.45, outlier.shape = NA, alpha = 0.78) +
-  geom_line(aes(group = Subject_ID), color = "#667085", alpha = 0.35, linewidth = 0.4) +
-  geom_point(size = 1.6, alpha = 0.75, color = "#1D2939") +
-  facet_wrap(~ Tissue, scales = "free", labeller = as_labeller(tissue_labels)) +
-  scale_x_discrete(labels = tp_labels) +
-  scale_fill_manual(values = c("PRE" = "#3C5488", "ACUTE_POST" = "#E64B35", "CHRONIC_POST" = "#00A087")) +
-  labs(title = "A   Paired Human SLC6A6 Expression Across Exercise", x = NULL, y = "Batch-Harmonized log2 Expression") +
-  theme_pub + theme(legend.position = "none", axis.text.x = element_text(size = 8.8, lineheight = 0.95))
-
-p2_osm <- gsva_long |>
-  filter(Pathway_Score == "Hyperosmotic_Stress_Score") |>
-  mutate(Timepoint_Class = factor(Timepoint_Class, levels = c("PRE", "ACUTE_POST", "CHRONIC_POST"))) |>
-  ggplot(aes(x = Timepoint_Class, y = Score, fill = Timepoint_Class)) +
-  geom_violin(trim = FALSE, alpha = 0.45, color = NA) +
-  geom_boxplot(width = 0.25, outlier.shape = NA, alpha = 0.85) +
-  geom_line(aes(group = Subject_ID), color = "#667085", alpha = 0.35, linewidth = 0.4) +
-  scale_x_discrete(labels = tp_labels) +
-  scale_fill_manual(values = c("PRE" = "#3C5488", "ACUTE_POST" = "#E64B35", "CHRONIC_POST" = "#00A087")) +
-  labs(title = "B   Vastus Lateralis NFAT5 Hyperosmotic Stress Score", x = NULL, y = "ssGSEA Normalized Activity Score") +
-  theme_pub + theme(legend.position = "none", axis.text.x = element_text(size = 9.0, lineheight = 0.95))
-
-p2_forest <- lmm_tbl |>
-  filter(Tissue == "Vastus_Lateralis", Gene %in% c("SLC6A6", "NFAT5", "AQP1", "AQP3", "AQP4", "ATP2A1", "ATP2A2", "RYR1", "CSAD")) |>
-  ggplot(aes(x = Log2FC, y = fct_reorder(Gene, Log2FC), color = Contrast)) +
-  geom_vline(xintercept = 0, linetype = "dashed", color = "grey45") +
-  geom_errorbarh(aes(xmin = CI95_Low, xmax = CI95_High), height = 0.22, position = position_dodge(width = 0.55), linewidth = 0.75) +
-  geom_point(size = 2.6, position = position_dodge(width = 0.55)) +
-  scale_color_manual(
-    values = c("ACUTE_POST_vs_PRE" = "#E64B35", "CHRONIC_POST_vs_PRE" = "#00A087"),
-    labels = c("ACUTE_POST_vs_PRE" = "Acute (0-4 h vs. Pre)", "CHRONIC_POST_vs_PRE" = "Chronic (>=4 wk vs. Pre)"),
-    name = "Exercise Contrast"
+p2_slc6a6 <- ggplot(slc6a6_delta, aes(x = Contrast_Lbl, y = Delta_From_Pre, fill = Panel_Group)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey40", linewidth = 0.5) +
+  geom_boxplot(width = 0.48, outlier.shape = NA, alpha = 0.78) +
+  geom_jitter(width = 0.13, size = 1.45, alpha = 0.72, color = "#1D2939") +
+  facet_grid(. ~ Panel_Group, scales = "free_x", space = "free_x") +
+  scale_fill_manual(values = c("#00A087", "#F39B7F", "#3C5488")) +
+  labs(
+    title = "A   Within-Subject Paired SLC6A6 Shift (Post - Pre log2FC)",
+    subtitle = "Exact 1:1 participant pairing within native platforms (zero ComBat merging)",
+    x = NULL, y = "Within-Subject Delta log2 Expression"
   ) +
-  labs(title = "C   Paired LMM Effect Sizes (log2FC & 95% CI) in Vastus Lateralis", x = "Paired LMM log2 Fold-Change (95% CI)", y = NULL) +
+  theme_pub +
+  theme(legend.position = "none", axis.text.x = element_text(size = 8.3, lineheight = 0.92), strip.text = element_text(size = 8.2))
+
+score_pretty <- c(
+  "Osmotic_Transcriptional_Score" = "Osmotic Stress & Channel Set",
+  "Sarcolemmal_Channel_Set"       = "Sarcolemmal Aquaporin/NKCC1 Set",
+  "Endogenous_Taurine_Synth"      = "Endogenous Taurine Synthesis",
+  "Ca2_Vagal_Autonomic_Score"     = "SR Ca2+ & Autonomic Handling"
+)
+
+gsva_plot_df <- gsva_stats |>
+  filter(Contrast %in% c("Acute_Aerobic_1h_vs_PRE", "Acute_Aerobic_4h_vs_PRE", "Chronic_Endurance_vs_PRE", "Acute_Aerobic_vs_PRE")) |>
+  mutate(
+    Score_Label = factor(recode(Pathway_Score, !!!score_pretty), levels = rev(unname(score_pretty))),
+    Group_Tag   = case_when(
+      Tissue == "Vastus_Lateralis" & Contrast == "Acute_Aerobic_1h_vs_PRE"  ~ "VL: Acute AE 1h",
+      Tissue == "Vastus_Lateralis" & Contrast == "Acute_Aerobic_4h_vs_PRE"  ~ "VL: Acute AE 4h",
+      Tissue == "Vastus_Lateralis" & Contrast == "Chronic_Endurance_vs_PRE" ~ "VL: Chronic Endurance",
+      Tissue != "Vastus_Lateralis" & Contrast == "Acute_Aerobic_vs_PRE"     ~ "WBC: Acute Endurance",
+      TRUE                                                                  ~ "PBMC: Chronic Endurance"
+    ),
+    Group_Tag = factor(Group_Tag, levels = c("VL: Acute AE 1h", "VL: Acute AE 4h", "VL: Chronic Endurance", "WBC: Acute Endurance", "PBMC: Chronic Endurance"))
+  )
+
+p2_gsva <- ggplot(gsva_plot_df, aes(x = Beta_Score, y = Score_Label, color = Group_Tag)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "grey45") +
+  geom_errorbarh(aes(xmin = CI95_Low, xmax = CI95_High), height = 0.24, position = position_dodge(width = 0.62), linewidth = 0.7) +
+  geom_point(size = 2.3, position = position_dodge(width = 0.62)) +
+  scale_color_manual(
+    values = c("#E64B35", "#F39B7F", "#00A087", "#3C5488", "#8491B4"),
+    name = "Tissue & Contrast"
+  ) +
+  guides(color = guide_legend(nrow = 2)) +
+  labs(
+    title = "B   Paired Meta-Analytic ssGSEA Module Shifts",
+    subtitle = "All 4 pre-specified locked-panel functional modules",
+    x = "Paired ssGSEA Score Shift (95% CI)", y = NULL
+  ) +
+  theme_pub +
+  theme(legend.text = element_text(size = 7.8))
+
+skm_11_genes <- c("AQP4", "SLC12A2", "SLC6A6", "ATP2A2", "NFAT5", "CDO1", "AQP1", "CSAD", "RYR1", "ATP2A1", "AQP3")
+forest_vl_df <- meta_tbl |>
+  filter(
+    Tissue == "Vastus_Lateralis",
+    Contrast %in% c("Acute_Aerobic_1h_vs_PRE", "Acute_Aerobic_4h_vs_PRE", "Chronic_Endurance_vs_PRE"),
+    Gene %in% skm_11_genes
+  ) |>
+  mutate(
+    Gene_Fac = factor(Gene, levels = skm_11_genes),
+    Contrast_Clean = factor(
+      recode(
+        Contrast,
+        "Acute_Aerobic_1h_vs_PRE"  = "Acute Aerobic 1 h vs. Pre (K=2, N=13)",
+        "Acute_Aerobic_4h_vs_PRE"  = "Acute Aerobic 4 h vs. Pre (K=2, N=12)",
+        "Chronic_Endurance_vs_PRE" = "Chronic Endurance >=8 wk vs. Pre (K=2, N=48)"
+      ),
+      levels = c(
+        "Acute Aerobic 1 h vs. Pre (K=2, N=13)",
+        "Acute Aerobic 4 h vs. Pre (K=2, N=12)",
+        "Chronic Endurance >=8 wk vs. Pre (K=2, N=48)"
+      )
+    ),
+    Sig_Flag = ifelse(FDR_q < 0.05, "FDR < 0.05", "FDR >= 0.05")
+  )
+
+p2_forest <- ggplot(forest_vl_df, aes(x = Log2FC, y = Gene_Fac, color = Contrast_Clean, shape = Sig_Flag)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "grey45") +
+  geom_errorbarh(aes(xmin = CI95_Low, xmax = CI95_High), height = 0.25, position = position_dodge(width = 0.58), linewidth = 0.72) +
+  geom_point(size = 2.7, position = position_dodge(width = 0.58)) +
+  scale_color_manual(
+    values = c("#E64B35", "#D97706", "#00A087"),
+    name = "Random-Effects Meta-Analysis"
+  ) +
+  scale_shape_manual(values = c("FDR < 0.05" = 16, "FDR >= 0.05" = 1), name = "BH-FDR") +
+  labs(
+    title = "C   Two-Stage Random-Effects Meta-Analysis in Vastus Lateralis (11 Expressed Muscle Genes, TPM >= 1.0)",
+    subtitle = "Large acute AQP4 (q = 2.2e-21) & SLC12A2 (q = 0.0076) shifts and a transient 1 h SLC6A6 decrease (q = 0.0098); chronic SLC6A6 effect heterogeneous (I2 = 68%)",
+    x = "Random-Effects Meta-Analytic Paired log2 Fold-Change (95% CI)", y = NULL
+  ) +
   theme_pub
 
-fig2 <- (p2_slc6a6 | p2_osm) / p2_forest + plot_layout(heights = c(0.48, 0.52), widths = c(1.25, 0.85))
-save_pub_fig(fig2, "Figure2_GEO_Paired_Exercise_Dynamics", 13.8, 10.0)
+fig2 <- (p2_slc6a6 | p2_gsva) / p2_forest + plot_layout(heights = c(0.47, 0.53), widths = c(1.12, 0.98))
+save_pub_fig(fig2, "Figure2_GEO_Paired_Exercise_Dynamics", 15.0, 10.6)
 
 # ==============================================================================
-# FIGURE 3: Co-Expression Correlation Heatmap & Genuine GSEA/Reactome Ridgeline
+# FIGURE 3: Within-Subject rmcorr Heatmap (11 Expressed Genes) & Dual-DB GSEA Ridgeline
 # ==============================================================================
 cor_pairs <- fread("02_results_tables/SLC6A6_Coexpression_Matrix.csv")
 ridge_df  <- fread("01_clean_data/GSEA_Ridgeline_GeneDist.csv")
 
-p3_heat <- ggplot(cor_pairs, aes(x = Gene1, y = Gene2, fill = Spearman_Rho)) +
-  geom_tile(color = "white", linewidth = 0.25) +
-  scale_fill_gradient2(low = "#3C5488", mid = "white", high = "#E64B35", midpoint = 0, limits = c(-1, 1), name = "Spearman rho") +
-  labs(title = "A   Dynamic Co-Expression Network (SLC6A6 - Osmoregulation - SR Ca2+ - Vagal)", x = NULL, y = NULL) +
+rmcorr_order <- c("SLC6A6", "ATP2A2", "AQP4", "SLC12A2", "NFAT5", "CDO1", "AQP1", "ATP2A1", "RYR1", "AQP3", "CSAD")
+cor_plot_df <- cor_pairs |>
+  mutate(
+    Gene1_F = factor(Gene1, levels = rmcorr_order),
+    Gene2_F = factor(Gene2, levels = rev(rmcorr_order)),
+    Cell_Txt = case_when(
+      Gene1 == Gene2 ~ "1.00",
+      FDR_q < 0.001  ~ sprintf("%.2f***", r_rm),
+      FDR_q < 0.01   ~ sprintf("%.2f**", r_rm),
+      FDR_q < 0.05   ~ sprintf("%.2f*", r_rm),
+      TRUE           ~ sprintf("%.2f", r_rm)
+    ),
+    Txt_Col = ifelse(abs(r_rm) > 0.52, "white", "#1D2939")
+  )
+
+p3_heat <- ggplot(cor_plot_df, aes(x = Gene1_F, y = Gene2_F, fill = r_rm)) +
+  geom_tile(color = "white", linewidth = 0.35) +
+  geom_text(aes(label = Cell_Txt, color = Txt_Col), size = 2.65, fontface = "bold", show.legend = FALSE) +
+  scale_color_identity() +
+  scale_fill_gradient2(
+    low = "#3C5488", mid = "white", high = "#E64B35", midpoint = 0, limits = c(-1, 1),
+    name = "Within-Subject rmcorr (r_rm)",
+    guide = guide_colorbar(barwidth = unit(4.5, "cm"), barheight = unit(0.35, "cm"), title.position = "top", title.hjust = 0.5)
+  ) +
+  labs(
+    title = "A   Within-Subject Repeated-Measures Co-Expression (rmcorr, df = 72)",
+    subtitle = "Filtered to 11 muscle-expressed genes (TPM >= 1.0); * q<0.05, ** q<0.01, *** q<0.001",
+    x = NULL, y = NULL
+  ) +
   theme_pub +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  theme(axis.text.x = element_text(angle = 38, hjust = 1))
 
 p3_ridge <- ridge_df |>
-  mutate(Short_Desc = str_trunc(Description, 46)) |>
+  mutate(
+    Short_Desc = str_trunc(Description, 46),
+    DB_Label   = factor(ifelse(Database == "GO_BP", "GO Biological Process", "Reactome Pathways"), levels = c("GO Biological Process", "Reactome Pathways"))
+  ) |>
   ggplot(aes(x = t, y = fct_reorder(Short_Desc, NES), fill = NES)) +
-  ggridges::geom_density_ridges(alpha = 0.85, scale = 1.15, rel_min_height = 0.01, color = "#1D2939", linewidth = 0.35) +
+  ggridges::geom_density_ridges(alpha = 0.86, scale = 1.12, rel_min_height = 0.01, color = "#1D2939", linewidth = 0.32) +
   geom_vline(xintercept = 0, linetype = "dashed", color = "black", linewidth = 0.5) +
-  scale_fill_viridis_c(option = "plasma", name = "GSEA NES") +
-  facet_grid(Database ~ ., scales = "free_y", space = "free_y") +
-  labs(title = "B   GO & Reactome GSEA Core-Gene Ridgeline Distribution", x = "Paired-Block Moderated t-Statistic", y = NULL) +
-  theme_pub
+  scale_fill_viridis_c(
+    option = "plasma",
+    name = "GSEA NES",
+    guide = guide_colorbar(barwidth = unit(4.2, "cm"), barheight = unit(0.35, "cm"), title.position = "top", title.hjust = 0.5)
+  ) +
+  facet_grid(DB_Label ~ ., scales = "free_y", space = "free_y") +
+  labs(
+    title = "B   Dual-Database (GO-BP & Reactome) Meta-Z GSEA Ridgeline",
+    subtitle = "Top unbiased acute aerobic 4 h pathways (Stouffer meta-Z across paired cohorts)",
+    x = "Cross-Cohort Paired Meta-Z Statistic", y = NULL
+  ) +
+  theme_pub +
+  theme(strip.text.y = element_text(size = 8.4))
 
-fig3 <- p3_heat | p3_ridge
-save_pub_fig(fig3, "Figure3_Coexpression_GSEA_Ridgeline", 14.2, 7.5)
+fig3 <- p3_heat | p3_ridge + plot_layout(widths = c(0.98, 1.12))
+save_pub_fig(fig3, "Figure3_Coexpression_GSEA_Ridgeline", 15.4, 7.8)
 
 # ==============================================================================
-# FIGURE 4: Circulating Taurine Two-Sample MR Forest, Scatter & Locus Coloc Plot
+# FIGURE 4: Multi-Estimator Taurine & SLC6A6 cis-eQTL MR, Oriented Scatter & Coloc Power
 # ==============================================================================
-mr_tbl    <- fread("02_results_tables/Table3_Univariable_MR_Main_Sensitivity.csv")
-harm_dat  <- fread("01_clean_data/mr_scatter_Harmonised_Pairs.csv")
-locus_dat <- fread("01_clean_data/coloc_locus_regional_pvals.csv")
+mr_tbl     <- fread("02_results_tables/Table3_Univariable_MR_Main_Sensitivity.csv")
+cis_mr_tbl <- fread("02_results_tables/Table_SLC6A6_cis_eQTL_MR.csv")
+harm_dat   <- fread("01_clean_data/mr_scatter_Harmonised_Pairs.csv")
+locus_dat  <- fread("01_clean_data/coloc_locus_regional_pvals.csv")
+coloc_sum  <- fread("02_results_tables/Coloc_SLC6A6_SLC6A13_Summary.csv")
 
-p4_forest <- mr_tbl |>
-  filter(Exposure_Key == "Circulating_Taurine", method == "Inverse variance weighted") |>
-  ggplot(aes(x = b, y = fct_reorder(outcome, b), color = pval < 0.05)) +
+outcome_pretty <- c(
+  "HRV_lnRMSSD"      = "Vagal HRV (lnRMSSD)",
+  "HRV_lnSDNN"       = "Global HRV (lnSDNN)",
+  "HRV_HF_pvRSA"     = "Vagal HF-HRV / pvRSA",
+  "PostEx_HRR60"     = "Post-Exercise HRR60",
+  "Urine_Creatinine" = "Urinary Creatinine",
+  "Urine_Sodium"     = "Urinary Sodium",
+  "Urine_Potassium"  = "Urinary Potassium"
+)
+
+tau_f_df <- bind_rows(
+  mr_tbl |>
+    filter(Exposure_Key == "Circulating_Taurine", method %in% c("Inverse variance weighted", "Weighted median")) |>
+    transmute(
+      Outcome_Lbl = recode(outcome, !!!outcome_pretty),
+      Estimator   = ifelse(method == "Inverse variance weighted", "Plasma Taurine: IVW (16 SNPs)", "Plasma Taurine: Weighted Median"),
+      Beta = b, Low = CI95_Low, High = CI95_High, P = pval
+    ),
+  cis_mr_tbl |>
+    filter(eQTL_Tissue %in% c("Skin_Sun_Exposed", "Whole_Blood")) |>
+    transmute(
+      Outcome_Lbl = recode(Outcome, !!!outcome_pretty),
+      Estimator   = ifelse(eQTL_Tissue == "Skin_Sun_Exposed", "SLC6A6 cis-eQTL: GTEx Skin (GW P=2.1e-9)", "SLC6A6 cis-eQTL: GTEx Blood (P=1.1e-7)"),
+      Beta = Beta_cis_MR, Low = CI95_Low, High = CI95_High, P = P_Value
+    )
+) |>
+  mutate(
+    Outcome_Lbl = factor(Outcome_Lbl, levels = rev(unname(outcome_pretty))),
+    Estimator   = factor(Estimator, levels = c(
+      "Plasma Taurine: IVW (16 SNPs)",
+      "Plasma Taurine: Weighted Median",
+      "SLC6A6 cis-eQTL: GTEx Skin (GW P=2.1e-9)",
+      "SLC6A6 cis-eQTL: GTEx Blood (P=1.1e-7)"
+    ))
+  )
+
+p4_forest <- ggplot(tau_f_df, aes(x = Beta, y = Outcome_Lbl, color = Estimator)) +
   geom_vline(xintercept = 0, linetype = "dashed", color = "grey45") +
-  geom_errorbarh(aes(xmin = CI95_Low, xmax = CI95_High), height = 0.22, linewidth = 0.8) +
-  geom_point(size = 3) +
-  scale_color_manual(values = c("TRUE" = "#E64B35", "FALSE" = "#3C5488"), labels = c("TRUE" = "P < 0.05", "FALSE" = "P >= 0.05"), name = "IVW Significance") +
-  labs(title = "A   Genetically Predicted Circulating Taurine on HRV/HRR & Renal Solutes (IVW)", x = "Causal Estimate Beta (95% CI) per 1-SD Higher Taurine", y = NULL) +
-  theme_pub
+  geom_errorbarh(aes(xmin = Low, xmax = High), height = 0.28, position = position_dodge(width = 0.66), linewidth = 0.68) +
+  geom_point(size = 2.25, position = position_dodge(width = 0.66)) +
+  coord_cartesian(xlim = c(-0.26, 0.26)) +
+  scale_color_manual(values = c("#3C5488", "#8491B4", "#E64B35", "#00A087"), name = "Genetic Exposure & Estimator") +
+  guides(color = guide_legend(nrow = 2)) +
+  labs(
+    title = "A   Null Germline Causality Across Plasma Taurine & SLC6A6 cis-eQTL MR",
+    subtitle = "0% UK Biobank exposure overlap; all 7 autonomic & renal outcomes FDR >= 0.53",
+    x = "Causal Effect Beta (95% CI) per 1-SD Genetic Exposure", y = NULL
+  ) +
+  theme_pub +
+  theme(legend.text = element_text(size = 7.7))
 
-p4_scatter <- harm_dat |>
+scat_tau_rmssd <- harm_dat |>
+  filter(Exposure_Key == "Circulating_Taurine", outcome == "HRV_lnRMSSD")
+
+slopes_rmssd <- mr_tbl |>
   filter(Exposure_Key == "Circulating_Taurine", outcome == "HRV_lnRMSSD") |>
-  ggplot(aes(x = beta.exposure, y = beta.outcome)) +
-  geom_errorbar(aes(ymin = beta.outcome - se.outcome, ymax = beta.outcome + se.outcome), color = "grey70", width = 0) +
-  geom_errorbarh(aes(xmin = beta.exposure - se.exposure, xmax = beta.exposure + se.exposure), color = "grey70", height = 0) +
-  geom_point(color = "#3C5488", size = 2.4, alpha = 0.85) +
-  geom_smooth(method = "lm", se = TRUE, color = "#E64B35", fill = "#F39B7F", alpha = 0.2) +
-  labs(title = "B   SNP-Exposure vs. SNP-lnRMSSD Scatter Plot", x = "SNP Effect on Circulating Taurine", y = "SNP Effect on Cardiac Vagal HRV (lnRMSSD)") +
-  theme_pub
+  mutate(
+    intercept = ifelse(method == "MR Egger", Egger_Intercept, 0),
+    Method_Lbl = factor(
+      recode(
+        method,
+        "Inverse variance weighted" = "IVW (b = -0.016, P = 0.25)",
+        "Weighted median"           = "Weighted Median (b = -0.005, P = 0.76)",
+        "MR Egger"                  = "MR-Egger (b = -0.046, Int P = 0.25)"
+      ),
+      levels = c("IVW (b = -0.016, P = 0.25)", "Weighted Median (b = -0.005, P = 0.76)", "MR-Egger (b = -0.046, Int P = 0.25)")
+    )
+  )
 
-p4_locus <- if (nrow(locus_dat) > 0) ggplot(locus_dat, aes(x = pos / 1e6, y = -log10(P_Outcome), color = -log10(P_Exposure))) +
-  geom_point(size = 2.1, alpha = 0.88) +
-  scale_color_viridis_c(option = "viridis", name = "Taurine -log10(P)") +
-  facet_wrap(~ Locus_Gene + Outcome, scales = "free") +
-  labs(title = "C   Regional cis-Locus Association (+/- 100 kb Around SLC6A6 & SLC6A13)", x = "Genomic Position (Mb)", y = "Outcome -log10(P)") +
-  theme_pub else ggplot() + annotate("text", x = 0.5, y = 0.5, label = "Regional cis-locus panel populated upon local GWAS summary statistics download") + theme_void()
+p4_scatter <- ggplot(scat_tau_rmssd, aes(x = beta.exposure, y = beta.outcome)) +
+  geom_hline(yintercept = 0, linetype = "dotted", color = "grey60") +
+  geom_errorbar(aes(ymin = beta.outcome - se.outcome, ymax = beta.outcome + se.outcome), color = "grey72", width = 0) +
+  geom_errorbarh(aes(xmin = pmax(0, beta.exposure - se.exposure), xmax = beta.exposure + se.exposure), color = "grey72", height = 0) +
+  geom_point(color = "#1D2939", size = 2.4, alpha = 0.88) +
+  geom_abline(data = slopes_rmssd, aes(intercept = intercept, slope = b, color = Method_Lbl, linetype = Method_Lbl), linewidth = 0.85) +
+  scale_color_manual(values = c("#E64B35", "#00A087", "#3C5488"), name = "MR Regression Slope") +
+  scale_linetype_manual(values = c("solid", "dashed", "dotdash"), name = "MR Regression Slope") +
+  guides(color = guide_legend(nrow = 2), linetype = guide_legend(nrow = 2)) +
+  coord_cartesian(xlim = c(0, max(scat_tau_rmssd$beta.exposure + scat_tau_rmssd$se.exposure) * 1.05)) +
+  labs(
+    title = "B   Positive-Oriented SNP-Taurine vs. SNP-lnRMSSD Scatter",
+    subtitle = "All 16 instruments strictly oriented to beta.exposure > 0 for MR-Egger invariance",
+    x = "SNP Effect on Plasma Taurine (+SD, Exposure-Increasing Allele)",
+    y = "SNP Effect on Resting Vagal HRV (lnRMSSD)"
+  ) +
+  theme_pub +
+  theme(legend.text = element_text(size = 7.7))
 
-fig4 <- (p4_forest | p4_scatter) / p4_locus + plot_layout(heights = c(0.48, 0.52))
-save_pub_fig(fig4, "Figure4_Taurine_HRV_Solute_MR_Coloc", 13.5, 9.8)
+coloc_focus_sources <- c("GTEx_Skin_SunExposed_eQTL", "GTEx_Whole_Blood_eQTL", "GTEx_Skeletal_Muscle_eQTL", "Plasma_Taurine_CLSA")
+coloc_panel_labels <- coloc_sum |>
+  filter(Locus_Gene == "SLC6A6", Outcome == "HRV_lnRMSSD", Exposure_Source %in% coloc_focus_sources) |>
+  mutate(
+    Facet_Title = sprintf(
+      "%s\nPP.H0=%.2f | PP.H1=%.2f | PP.H4=%.3f",
+      recode(
+        Exposure_Source,
+        "GTEx_Skin_SunExposed_eQTL" = "GTEx Skin SLC6A6 cis-eQTL (Well-Powered)",
+        "GTEx_Whole_Blood_eQTL"     = "GTEx Blood SLC6A6 cis-eQTL (Well-Powered)",
+        "GTEx_Skeletal_Muscle_eQTL" = "GTEx Muscle SLC6A6 eQTL (Buffered / PP.H0)",
+        "Plasma_Taurine_CLSA"       = "CLSA Plasma Taurine (Underpowered / PP.H0)"
+      ),
+      PP_H0, PP_H1, PP_H4
+    )
+  ) |>
+  select(Exposure_Source, Facet_Title)
+
+locus_plot_df <- locus_dat |>
+  filter(Locus_Gene == "SLC6A6", Outcome == "HRV_lnRMSSD", Exposure_Source %in% coloc_focus_sources) |>
+  inner_join(coloc_panel_labels, by = "Exposure_Source") |>
+  mutate(
+    Exposure_Source = factor(Exposure_Source, levels = coloc_focus_sources),
+    Facet_Title     = fct_reorder(Facet_Title, as.integer(Exposure_Source))
+  )
+
+p4_locus <- ggplot(locus_plot_df, aes(x = pos / 1e6, y = -log10(P_Exposure), color = -log10(P_Outcome))) +
+  geom_hline(yintercept = -log10(5e-8), linetype = "dashed", color = "#E64B35", linewidth = 0.45) +
+  geom_point(size = 1.65, alpha = 0.85) +
+  scale_x_continuous(breaks = c(14.35, 14.45, 14.55)) +
+  scale_color_viridis_c(
+    option = "viridis",
+    name = "lnRMSSD -log10(P)",
+    guide = guide_colorbar(barwidth = unit(4.0, "cm"), barheight = unit(0.34, "cm"), title.position = "top", title.hjust = 0.5)
+  ) +
+  facet_wrap(~ Facet_Title, ncol = 4, scales = "free_x") +
+  labs(
+    title = "C   Bayesian cis-Colocalization Power Audit Across the SLC6A6 Locus (+/- 100 kb, Chr3: 14.30-14.59 Mb, GRCh38)",
+    subtitle = "Strong Skin/Blood SLC6A6 cis-eQTLs yield high PP.H1 (0.83-0.96, proving null outcome colocalization), whereas Muscle & Plasma Taurine are PP.H0-dominant",
+    x = "Chromosome 3 Genomic Position (Mb, GRCh38)",
+    y = "Exposure -log10(P)"
+  ) +
+  theme_pub +
+  theme(strip.text = element_text(size = 7.8, lineheight = 1.05), panel.spacing.x = unit(0.45, "cm"))
+
+fig4 <- (p4_forest | p4_scatter) / p4_locus + plot_layout(heights = c(0.52, 0.48))
+save_pub_fig(fig4, "Figure4_Taurine_HRV_Solute_MR_Coloc", 15.2, 10.8)
 
 # ==============================================================================
-# FIGURE 5: SMM (ALM) Univariable vs Multivariable MR & Integrative Model
+# FIGURE 5: Collider-Free 4-Exposure Robust MVMR vs Univariable MR & Spin-Free Synthesis
 # ==============================================================================
 mvmr_tbl <- fread("02_results_tables/MVMR_SMM_UrinarySolutes_Results.csv")
 
-alm_uv <- mr_tbl |>
-  filter(Exposure_Key == "ALM_SMM", method == "Inverse variance weighted") |>
-  transmute(Outcome = outcome, Model = "Univariable IVW (Total ALM Effect)", Beta = b, CI_Low = CI95_Low, CI_High = CI95_High, P = pval)
+alm_comp_df <- bind_rows(
+  mr_tbl |>
+    filter(Exposure_Key == "ALM_SMM", method == "Inverse variance weighted") |>
+    transmute(Outcome = outcome, Spec = "Univariable IVW (651 SNPs, Mean F=98.1)", Beta = b, Low = CI95_Low, High = CI95_High),
+  mr_tbl |>
+    filter(Exposure_Key == "ALM_SMM", method == "Inverse variance weighted") |>
+    transmute(Outcome = outcome, Spec = "Univariable MR-PRESSO Outlier-Corrected", Beta = PRESSO_Corrected_Beta, Low = PRESSO_Corrected_Beta - 1.96 * PRESSO_Corrected_SE, High = PRESSO_Corrected_Beta + 1.96 * PRESSO_Corrected_SE),
+  mvmr_tbl |>
+    filter(Model_Spec == "Primary_ColliderFree_eGFRcys", Exposure_Key == "ALM_SMM", MVMR_Estimator == "MVMR_IVW") |>
+    transmute(Outcome, Spec = "Collider-Free MVMR-IVW (+BMI +Height +eGFRcys)", Beta = Beta_MVMR, Low = CI95_Low, High = CI95_High),
+  mvmr_tbl |>
+    filter(Model_Spec == "Primary_ColliderFree_eGFRcys", Exposure_Key == "ALM_SMM", MVMR_Estimator == "MVMR_Median") |>
+    transmute(Outcome, Spec = "Collider-Free MVMR-Median (+BMI +Height +eGFRcys)", Beta = Beta_MVMR, Low = CI95_Low, High = CI95_High),
+  mvmr_tbl |>
+    filter(Model_Spec == "Primary_ColliderFree_eGFRcys", Exposure_Key == "ALM_SMM", MVMR_Estimator == "MVMR_Egger") |>
+    transmute(Outcome, Spec = "Collider-Free MVMR-Egger (+BMI +Height +eGFRcys)", Beta = Beta_MVMR, Low = CI95_Low, High = CI95_High)
+) |>
+  mutate(
+    Outcome_Clean = factor(recode(Outcome, !!!outcome_pretty), levels = c("Urinary Sodium", "Urinary Potassium", "Urinary Creatinine")),
+    Spec = factor(Spec, levels = rev(c(
+      "Univariable IVW (651 SNPs, Mean F=98.1)",
+      "Univariable MR-PRESSO Outlier-Corrected",
+      "Collider-Free MVMR-IVW (+BMI +Height +eGFRcys)",
+      "Collider-Free MVMR-Median (+BMI +Height +eGFRcys)",
+      "Collider-Free MVMR-Egger (+BMI +Height +eGFRcys)"
+    )))
+  )
 
-alm_mv <- mvmr_tbl |>
-  filter(Exposure_Key == "ALM_SMM") |>
-  transmute(Outcome, Model = "Multivariable MR (Adjusted for BMI & eGFR)", Beta = Beta_MVMR, CI_Low = CI95_Low, CI_High = CI95_High, P = P_Value)
+covar_crea_df <- mvmr_tbl |>
+  filter(Outcome == "Urine_Creatinine", MVMR_Estimator == "MVMR_IVW") |>
+  mutate(
+    Model_Tag = ifelse(Model_Spec == "Primary_ColliderFree_eGFRcys", "Primary: eGFRcys (Collider-Free)", "Sensitivity: eGFRcrea (Collider)"),
+    Exp_Clean = factor(
+      recode(
+        Exposure_Key,
+        "ALM_SMM"           = "ALM (Lean Mass)",
+        "Standing_Height"   = "Standing Height",
+        "BMI"               = "Body Mass Index",
+        "eGFRcys"           = "Renal Filtration (eGFR)",
+        "eGFRcrea_Collider" = "Renal Filtration (eGFR)"
+      ),
+      levels = c("Renal Filtration (eGFR)", "Body Mass Index", "Standing Height", "ALM (Lean Mass)")
+    )
+  )
 
-p5_mvmr <- bind_rows(alm_uv, alm_mv) |>
-  ggplot(aes(x = Beta, y = Outcome, color = Model)) +
+p5_alm <- ggplot(alm_comp_df, aes(x = Beta, y = Outcome_Clean, color = Spec)) +
   geom_vline(xintercept = 0, linetype = "dashed", color = "grey45") +
-  geom_errorbarh(aes(xmin = CI_Low, xmax = CI_High), height = 0.24, position = position_dodge(width = 0.5), linewidth = 0.85) +
-  geom_point(size = 3.2, position = position_dodge(width = 0.5)) +
-  scale_color_manual(values = c("Univariable IVW (Total ALM Effect)" = "#3C5488", "Multivariable MR (Adjusted for BMI & eGFR)" = "#E64B35")) +
-  labs(title = "A   Causal Effect of Skeletal Muscle Mass (ALM) on Urinary Solute & Electrolyte Load", x = "Causal Beta (95% CI) per 1-SD Higher Appendicular Lean Mass", y = NULL) +
-  theme_pub
+  geom_errorbarh(aes(xmin = Low, xmax = High), height = 0.30, position = position_dodge(width = 0.68), linewidth = 0.72) +
+  geom_point(size = 2.5, position = position_dodge(width = 0.68)) +
+  scale_color_manual(
+    values = c("#8491B4", "#00A087", "#E64B35", "#3C5488", "#1D2939"),
+    breaks = c(
+      "Univariable IVW (651 SNPs, Mean F=98.1)",
+      "Univariable MR-PRESSO Outlier-Corrected",
+      "Collider-Free MVMR-IVW (+BMI +Height +eGFRcys)",
+      "Collider-Free MVMR-Median (+BMI +Height +eGFRcys)",
+      "Collider-Free MVMR-Egger (+BMI +Height +eGFRcys)"
+    ),
+    name = "ALM Model Specification"
+  ) +
+  guides(color = guide_legend(ncol = 2)) +
+  labs(
+    title = "A   Total vs. Direct Appendicular Lean Mass (ALM) Effects on Urinary Solutes",
+    subtitle = "Adjusting for Standing Height + Cystatin-C eGFRcys attenuates ALM -> Creatinine by 57%",
+    x = "Causal Effect Beta (95% CI) per 1-SD Higher ALM", y = NULL
+  ) +
+  theme_pub +
+  theme(legend.text = element_text(size = 7.8))
+
+p5_covar <- ggplot(covar_crea_df, aes(x = Beta_MVMR, y = Exp_Clean, color = Model_Tag)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "grey45") +
+  geom_errorbarh(aes(xmin = CI95_Low, xmax = CI95_High), height = 0.24, position = position_dodge(width = 0.55), linewidth = 0.75) +
+  geom_point(size = 2.6, position = position_dodge(width = 0.55)) +
+  scale_color_manual(values = c("Primary: eGFRcys (Collider-Free)" = "#E64B35", "Sensitivity: eGFRcrea (Collider)" = "#3C5488"), name = "MVMR Renal Index") +
+  labs(
+    title = "B   4-Exposure MVMR Decomposition for Urinary Creatinine",
+    subtitle = "Standing Height (P=0.0038) & eGFRcys (P=8.7e-6) drive solute load",
+    x = "Direct Multivariable Beta (95% CI) on Urinary Creatinine", y = NULL
+  ) +
+  theme_pub +
+  theme(legend.text = element_text(size = 8.0))
 
 schema_boxes <- c(
-  "1. Skeletal Muscle SLC6A6 Ceiling\nHigh baseline TauT + minimal CSAD/CDO1\n-> Tightly buffered intracellular pool\n-> Diminishing returns of multi-day loading",
-  "2. SMM -> Renal Solute Bias\nHigher genetic ALM independently elevates\nurinary creatinine density (MVMR)\n-> Biases resting/recovery USG >= 1.020",
-  "3. Osmotic-Autonomic Coupling\nAcute osmotic perturbation & Ca2+ handling\ncouple with cardiac vagal reactivation\n(lnRMSSD / HF / HRR60)"
+  "1. Hepatic-Muscle Partitioning & Acute Channel Flux\nLiver dominates CDO1 (140.6 vs 4.2 TPM; 33.7x) & CSAD,\nwhereas Muscle favors SLC6A6 (20.1 vs 1.5 TPM; 13.5x).\nAcute exercise remodels AQP4/SLC12A2 and transiently\nlowers SLC6A6 mRNA; chronic training effect is heterogeneous.",
+  "2. Stature & Filtration Confounding of BIA Lean Mass\nUnivariable BIA-ALM -> Urine Creatinine (+0.065, P=1e-20)\nattenuates by 57% (+0.028, P=0.072) after collider-free\nStanding Height + BMI + Cystatin-C eGFRcys adjustment;\ninverse ALM -> Na+ (-0.037, P=0.026) is not robust to MVMR-Median.",
+  "3. Null Germline Baseline MR vs. Untested Acute Effects\nLifelong genetically predicted plasma taurine and strong\nSkin/Blood SLC6A6 cis-eQTLs show no causal effect on\nresting HRV/HRR60 (PP.H1 = 83-98%, PP.H4 < 0.01);\nacute supplementation effects remain to be tested in RCTs."
 )
 
 p5_schema <- tibble(Box = factor(schema_boxes, levels = schema_boxes), x = c(1, 2, 3), y = c(1, 1, 1)) |>
   ggplot(aes(x = x, y = y, fill = Box)) +
-  geom_tile(width = 0.88, height = 0.72, color = "#1D2939", linewidth = 0.55) +
-  geom_text(aes(label = Box), color = "white", fontface = "bold", size = 3.2, lineheight = 1.15) +
-  scale_fill_manual(values = c("#3C5488", "#E64B35", "#00A087")) +
-  coord_cartesian(xlim = c(0.4, 3.6), ylim = c(0.5, 1.5)) +
-  labs(title = "B   Integrative Multi-Omic & Genetic Framework Informing the Two-Phase Rehydration RCT") +
+  geom_tile(width = 0.92, height = 0.80, color = "#1D2939", linewidth = 0.55) +
+  geom_text(aes(label = Box), color = "white", fontface = "bold", size = 2.95, lineheight = 1.13) +
+  scale_fill_manual(values = c("#3C5488", "#E64B35", "#1D2939")) +
+  coord_cartesian(xlim = c(0.45, 3.55), ylim = c(0.48, 1.52)) +
+  labs(title = "C   Objective Multi-Omic & STROBE-MR Evidence Synthesis (Separating Null Germline Effects from Acute State Perturbations)") +
   theme_void(base_family = "sans") +
-  theme(plot.title = element_text(face = "bold", size = 12), legend.position = "none")
+  theme(plot.title = element_text(face = "bold", size = 11.4, margin = margin(b = 4)), legend.position = "none")
 
-fig5 <- p5_mvmr / p5_schema + plot_layout(heights = c(0.62, 0.38))
-save_pub_fig(fig5, "Figure5_SMM_MVMR_Integrative_Model", 12.6, 8.4)
-message("[05_publication_figures v2] Generated all Figures 1-5 in PDF, 600 DPI PNG, and LZW TIFF.")
+fig5 <- (p5_alm | p5_covar) / p5_schema + plot_layout(heights = c(0.62, 0.38), widths = c(1.12, 0.88))
+save_pub_fig(fig5, "Figure5_SMM_MVMR_Integrative_Model", 15.0, 9.6)
+message("[05_publication_figures v3] Generated all Figures 1-5 in PDF, 600 DPI PNG, and LZW TIFF.")

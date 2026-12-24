@@ -1,0 +1,23 @@
+Cell_Type,Organ,GSE_ID,N_Cells,Pct_SLC6A6_Pos,Pct_SLC6A13_Pos,Pct_CSAD_Pos,Pct_NFAT5_Pos,Pct_AQP5_Pos,Pct_ATP2A2_Pos,Pct_SLC6A6_and_AQP5,Pct_SLC6A6_and_NFAT5,Pct_SLC6A6_AQP5_NFAT5,Pct_SLC6A6_and_ATP2A2
+FAP / Fibroblast,Skeletal_Muscle,GSE147457;GSE143704,3137,4.3,0.13,8.1,21.61,0.1,14.82,0,1.75,0,0.73
+MuSC / Satellite,Skeletal_Muscle,GSE147457;GSE143704,864,3.01,0.12,5.67,17.82,0,14.35,0,0.69,0,0.69
+Myeloid / Immune,Skeletal_Muscle,GSE147457;GSE143704,417,15.35,0,8.87,19.9,0,22.3,0,2.88,0,4.32
+Pericyte / Smooth Muscle,Skeletal_Muscle,GSE147457;GSE143704,1006,0.2,0,5.27,9.05,0,10.54,0,0.1,0,0.1
+Type II Myofiber,Skeletal_Muscle,GSE147457;GSE143704,42,2.38,0,11.9,9.52,0,42.86,0,0,0,0
+Vascular Endothelial,Skeletal_Muscle,GSE147457;GSE143704,750,6.67,0,8.93,22.13,0,14.8,0,2.53,0,0.8
+Cutaneous Endothelial,Skin_Eccrine_Gland,GSE221927;GSE130973,461,21.26,0,3.25,39.26,2.17,24.73,0.87,12.58,0.22,6.94
+Cutaneous Immune,Skin_Eccrine_Gland,GSE221927;GSE130973,1149,12.1,0.09,3.48,18.36,0.26,9.66,0,3.57,0,2.61
+Dermal Fibroblast,Skin_Eccrine_Gland,GSE221927;GSE130973,1595,13.86,0.06,4.39,27.15,0.25,21.82,0,5.58,0,5.02
+Eccrine Myoepithelial,Skin_Eccrine_Gland,GSE221927;GSE130973,480,13.96,0.21,3.12,27.92,0.42,33.12,0,7.29,0,10.21
+Eccrine Secretory Clear/Dark,Skin_Eccrine_Gland,GSE221927;GSE130973,393,1.27,0,18.32,34.61,64.38,43.51,0.76,0.51,0.25,0.25
+Epidermal Keratinocyte,Skin_Eccrine_Gland,GSE221927;GSE130973,3192,12.72,0,6.36,35.43,0.34,29.51,0.03,5.17,0,5.2
+Collecting Duct (PC/IC),Kidney,GSE131882,543,13.08,9.76,38.86,84.53,30.2,46.59,3.87,12.71,3.68,7.73
+Distal Convoluted Tubule,Kidney,GSE131882,2395,11.52,9.35,41.54,81.21,3.13,45.64,1.21,10.81,1.21,6.1
+Loop of Henle / TAL,Kidney,GSE131882,1427,2.17,9.53,44.36,82.27,0.35,54.52,0,2.03,0,1.68
+Podocyte / Glomerular,Kidney,GSE131882,151,52.98,7.95,39.74,84.77,0.66,52.32,0.66,49.01,0.66,35.1
+Proximal Tubule (PT),Kidney,GSE131882,2386,9.35,70.24,28.71,51.17,0.17,28.54,0.04,7.59,0.04,4.61
+Renal Endothelial / Stroma,Kidney,GSE131882,287,5.92,11.15,21.25,69.34,1.05,32.4,0,4.53,0,1.74
+Cardiac Endothelial,Heart_Myocardium,GSE109816,148,8.11,0,8.11,12.16,0,55.41,0,0,0,2.7
+Cardiac Fibroblast,Heart_Myocardium,GSE109816,60,3.33,1.67,6.67,15,3.33,70,1.67,0,0,3.33
+Cardiac Macrophage/Immune,Heart_Myocardium,GSE109816,31,12.9,0,3.23,3.23,0,58.06,0,3.23,0,9.68
+Mural / Smooth Muscle,Heart_Myocardium,GSE109816,26,0,0,19.23,3.85,0,65.38,0,0,0,0

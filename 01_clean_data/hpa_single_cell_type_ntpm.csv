@@ -1,0 +1,148 @@
+Gene,Cell_Type,nTPM,Log2_nTPM,Module
+ADRB1,basal keratinocytes,0.3,0.37851162325373,Ca2_Handling_Vagal_Autonomic
+ADRB1,cardiomyocytes,35.9,5.20554891117303,Ca2_Handling_Vagal_Autonomic
+ADRB1,fibroblasts,1.9,1.53605290024021,Ca2_Handling_Vagal_Autonomic
+ADRB1,hepatocytes,0.3,0.37851162325373,Ca2_Handling_Vagal_Autonomic
+ADRB1,macrophages,3.5,2.16992500144231,Ca2_Handling_Vagal_Autonomic
+ADRB1,smooth muscle cells,0.1,0.137503523749935,Ca2_Handling_Vagal_Autonomic
+ADRB1,suprabasal keratinocytes,0,0,Ca2_Handling_Vagal_Autonomic
+AQP1,basal keratinocytes,3.1,2.03562390973072,Osmosensing_Water_Ion_Transport
+AQP1,cardiomyocytes,5.9,2.78659636189081,Osmosensing_Water_Ion_Transport
+AQP1,fibroblasts,37.7,5.27426166125705,Osmosensing_Water_Ion_Transport
+AQP1,hepatocytes,0.6,0.678071905112638,Osmosensing_Water_Ion_Transport
+AQP1,macrophages,4.1,2.35049724708413,Osmosensing_Water_Ion_Transport
+AQP1,smooth muscle cells,145.4,7.19377174339668,Osmosensing_Water_Ion_Transport
+AQP1,suprabasal keratinocytes,3.7,2.23266075679028,Osmosensing_Water_Ion_Transport
+AQP2,basal keratinocytes,0,0,Osmosensing_Water_Ion_Transport
+AQP2,cardiomyocytes,0,0,Osmosensing_Water_Ion_Transport
+AQP2,fibroblasts,7.9,3.15380533607904,Osmosensing_Water_Ion_Transport
+AQP2,hepatocytes,0,0,Osmosensing_Water_Ion_Transport
+AQP2,macrophages,6.4,2.88752527074159,Osmosensing_Water_Ion_Transport
+AQP2,smooth muscle cells,0,0,Osmosensing_Water_Ion_Transport
+AQP2,suprabasal keratinocytes,0,0,Osmosensing_Water_Ion_Transport
+AQP3,basal keratinocytes,1660.8,10.6985310468121,Osmosensing_Water_Ion_Transport
+AQP3,cardiomyocytes,0.8,0.84799690655495,Osmosensing_Water_Ion_Transport
+AQP3,fibroblasts,25.3,4.71699089440494,Osmosensing_Water_Ion_Transport
+AQP3,hepatocytes,160.3,7.33360262826828,Osmosensing_Water_Ion_Transport
+AQP3,macrophages,20.1,4.39917109381982,Osmosensing_Water_Ion_Transport
+AQP3,smooth muscle cells,5.7,2.74416109557041,Osmosensing_Water_Ion_Transport
+AQP3,suprabasal keratinocytes,2353.1,11.2009598906968,Osmosensing_Water_Ion_Transport
+AQP4,basal keratinocytes,0,0,Osmosensing_Water_Ion_Transport
+AQP4,cardiomyocytes,8.5,3.24792751344359,Osmosensing_Water_Ion_Transport
+AQP4,fibroblasts,0.4,0.485426827170242,Osmosensing_Water_Ion_Transport
+AQP4,hepatocytes,0.9,0.925999418556223,Osmosensing_Water_Ion_Transport
+AQP4,macrophages,0.4,0.485426827170242,Osmosensing_Water_Ion_Transport
+AQP4,smooth muscle cells,1.1,1.0703893278914,Osmosensing_Water_Ion_Transport
+AQP4,suprabasal keratinocytes,0,0,Osmosensing_Water_Ion_Transport
+AQP5,basal keratinocytes,0,0,Osmosensing_Water_Ion_Transport
+AQP5,cardiomyocytes,0,0,Osmosensing_Water_Ion_Transport
+AQP5,fibroblasts,2.3,1.72246602447109,Osmosensing_Water_Ion_Transport
+AQP5,hepatocytes,0,0,Osmosensing_Water_Ion_Transport
+AQP5,macrophages,1.2,1.13750352374994,Osmosensing_Water_Ion_Transport
+AQP5,smooth muscle cells,0.7,0.765534746362977,Osmosensing_Water_Ion_Transport
+AQP5,suprabasal keratinocytes,0.1,0.137503523749935,Osmosensing_Water_Ion_Transport
+ATP2A1,basal keratinocytes,2,1.58496250072116,Ca2_Handling_Vagal_Autonomic
+ATP2A1,cardiomyocytes,0.9,0.925999418556223,Ca2_Handling_Vagal_Autonomic
+ATP2A1,fibroblasts,2.2,1.67807190511264,Ca2_Handling_Vagal_Autonomic
+ATP2A1,hepatocytes,1.3,1.20163386116965,Ca2_Handling_Vagal_Autonomic
+ATP2A1,macrophages,1.7,1.43295940727611,Ca2_Handling_Vagal_Autonomic
+ATP2A1,smooth muscle cells,0.9,0.925999418556223,Ca2_Handling_Vagal_Autonomic
+ATP2A1,suprabasal keratinocytes,2.1,1.63226821549951,Ca2_Handling_Vagal_Autonomic
+ATP2A2,basal keratinocytes,185.8,7.5453506448223,Ca2_Handling_Vagal_Autonomic
+ATP2A2,cardiomyocytes,1285.6,10.3293478784593,Ca2_Handling_Vagal_Autonomic
+ATP2A2,fibroblasts,135.7,7.0948694327187,Ca2_Handling_Vagal_Autonomic
+ATP2A2,hepatocytes,196.8,7.62789861587175,Ca2_Handling_Vagal_Autonomic
+ATP2A2,macrophages,201.7,7.66320227857954,Ca2_Handling_Vagal_Autonomic
+ATP2A2,smooth muscle cells,332.7,8.38240787629496,Ca2_Handling_Vagal_Autonomic
+ATP2A2,suprabasal keratinocytes,182.7,7.52120781622399,Ca2_Handling_Vagal_Autonomic
+CDO1,basal keratinocytes,0.8,0.84799690655495,Taurine_Transport_Synthesis
+CDO1,cardiomyocytes,2.1,1.63226821549951,Taurine_Transport_Synthesis
+CDO1,fibroblasts,44.9,5.52042224852645,Taurine_Transport_Synthesis
+CDO1,hepatocytes,232.7,7.86851392389546,Taurine_Transport_Synthesis
+CDO1,macrophages,1.4,1.26303440583379,Taurine_Transport_Synthesis
+CDO1,smooth muscle cells,6.6,2.92599941855622,Taurine_Transport_Synthesis
+CDO1,suprabasal keratinocytes,0.1,0.137503523749935,Taurine_Transport_Synthesis
+CHRM2,basal keratinocytes,4.9,2.56071495447448,Ca2_Handling_Vagal_Autonomic
+CHRM2,cardiomyocytes,1086,10.0861362250273,Ca2_Handling_Vagal_Autonomic
+CHRM2,fibroblasts,6.8,2.96347412397489,Ca2_Handling_Vagal_Autonomic
+CHRM2,hepatocytes,0,0,Ca2_Handling_Vagal_Autonomic
+CHRM2,macrophages,1.2,1.13750352374994,Ca2_Handling_Vagal_Autonomic
+CHRM2,smooth muscle cells,103.9,6.71287086768991,Ca2_Handling_Vagal_Autonomic
+CHRM2,suprabasal keratinocytes,5.4,2.67807190511264,Ca2_Handling_Vagal_Autonomic
+CSAD,basal keratinocytes,36.3,5.22110372536788,Taurine_Transport_Synthesis
+CSAD,cardiomyocytes,144.6,7.18586654531133,Taurine_Transport_Synthesis
+CSAD,fibroblasts,44.3,5.50143914515887,Taurine_Transport_Synthesis
+CSAD,hepatocytes,57.4,5.86789646399266,Taurine_Transport_Synthesis
+CSAD,macrophages,24.4,4.6667565918848,Taurine_Transport_Synthesis
+CSAD,smooth muscle cells,30.4,4.97269265400426,Taurine_Transport_Synthesis
+CSAD,suprabasal keratinocytes,35.1,5.17392693199981,Taurine_Transport_Synthesis
+FMO1,basal keratinocytes,7.3,3.05311133645956,Taurine_Transport_Synthesis
+FMO1,cardiomyocytes,0.1,0.137503523749935,Taurine_Transport_Synthesis
+FMO1,fibroblasts,13.9,3.8972404255748,Taurine_Transport_Synthesis
+FMO1,hepatocytes,0.3,0.37851162325373,Taurine_Transport_Synthesis
+FMO1,macrophages,0.3,0.37851162325373,Taurine_Transport_Synthesis
+FMO1,smooth muscle cells,3.4,2.13750352374994,Taurine_Transport_Synthesis
+FMO1,suprabasal keratinocytes,3.7,2.23266075679028,Taurine_Transport_Synthesis
+KCNJ3,basal keratinocytes,1.3,1.20163386116965,Ca2_Handling_Vagal_Autonomic
+KCNJ3,cardiomyocytes,41.2,5.39917109381982,Ca2_Handling_Vagal_Autonomic
+KCNJ3,fibroblasts,2.3,1.72246602447109,Ca2_Handling_Vagal_Autonomic
+KCNJ3,hepatocytes,4.3,2.40599235967584,Ca2_Handling_Vagal_Autonomic
+KCNJ3,macrophages,1.2,1.13750352374994,Ca2_Handling_Vagal_Autonomic
+KCNJ3,smooth muscle cells,10.6,3.53605290024021,Ca2_Handling_Vagal_Autonomic
+KCNJ3,suprabasal keratinocytes,2.1,1.63226821549951,Ca2_Handling_Vagal_Autonomic
+KCNJ5,basal keratinocytes,0.5,0.584962500721156,Ca2_Handling_Vagal_Autonomic
+KCNJ5,cardiomyocytes,13.8,3.88752527074159,Ca2_Handling_Vagal_Autonomic
+KCNJ5,fibroblasts,0.5,0.584962500721156,Ca2_Handling_Vagal_Autonomic
+KCNJ5,hepatocytes,0,0,Ca2_Handling_Vagal_Autonomic
+KCNJ5,macrophages,18.9,4.31469652565629,Ca2_Handling_Vagal_Autonomic
+KCNJ5,smooth muscle cells,0.1,0.137503523749935,Ca2_Handling_Vagal_Autonomic
+KCNJ5,suprabasal keratinocytes,0.1,0.137503523749935,Ca2_Handling_Vagal_Autonomic
+NFAT5,basal keratinocytes,356,8.4797802640291,Osmosensing_Water_Ion_Transport
+NFAT5,cardiomyocytes,290.8,8.18883607303053,Osmosensing_Water_Ion_Transport
+NFAT5,fibroblasts,313.2,8.29553937040683,Osmosensing_Water_Ion_Transport
+NFAT5,hepatocytes,108.4,6.7734689279052,Osmosensing_Water_Ion_Transport
+NFAT5,macrophages,343.8,8.42961596420174,Osmosensing_Water_Ion_Transport
+NFAT5,smooth muscle cells,364.5,8.51372759595244,Osmosensing_Water_Ion_Transport
+NFAT5,suprabasal keratinocytes,363.3,8.50898318485542,Osmosensing_Water_Ion_Transport
+RYR1,basal keratinocytes,20,4.39231742277876,Ca2_Handling_Vagal_Autonomic
+RYR1,cardiomyocytes,0.3,0.37851162325373,Ca2_Handling_Vagal_Autonomic
+RYR1,fibroblasts,2.2,1.67807190511264,Ca2_Handling_Vagal_Autonomic
+RYR1,hepatocytes,0.2,0.263034405833794,Ca2_Handling_Vagal_Autonomic
+RYR1,macrophages,75.8,6.26303440583379,Ca2_Handling_Vagal_Autonomic
+RYR1,smooth muscle cells,0.3,0.37851162325373,Ca2_Handling_Vagal_Autonomic
+RYR1,suprabasal keratinocytes,6.6,2.92599941855622,Ca2_Handling_Vagal_Autonomic
+RYR2,basal keratinocytes,7.2,3.03562390973072,Ca2_Handling_Vagal_Autonomic
+RYR2,cardiomyocytes,32615.6,14.9933187808883,Ca2_Handling_Vagal_Autonomic
+RYR2,fibroblasts,53.5,5.76818432477693,Ca2_Handling_Vagal_Autonomic
+RYR2,hepatocytes,0.1,0.137503523749935,Ca2_Handling_Vagal_Autonomic
+RYR2,macrophages,4.8,2.53605290024021,Ca2_Handling_Vagal_Autonomic
+RYR2,smooth muscle cells,262.3,8.0405637111587,Ca2_Handling_Vagal_Autonomic
+RYR2,suprabasal keratinocytes,5.3,2.65535182861255,Ca2_Handling_Vagal_Autonomic
+SLC12A1,basal keratinocytes,0.7,0.765534746362977,Osmosensing_Water_Ion_Transport
+SLC12A1,cardiomyocytes,0.1,0.137503523749935,Osmosensing_Water_Ion_Transport
+SLC12A1,fibroblasts,8.7,3.27798474729977,Osmosensing_Water_Ion_Transport
+SLC12A1,hepatocytes,0.2,0.263034405833794,Osmosensing_Water_Ion_Transport
+SLC12A1,macrophages,5,2.58496250072116,Osmosensing_Water_Ion_Transport
+SLC12A1,smooth muscle cells,0.4,0.485426827170242,Osmosensing_Water_Ion_Transport
+SLC12A1,suprabasal keratinocytes,1.2,1.13750352374994,Osmosensing_Water_Ion_Transport
+SLC12A2,basal keratinocytes,52.1,5.73063995591679,Osmosensing_Water_Ion_Transport
+SLC12A2,cardiomyocytes,70.2,6.15380533607904,Osmosensing_Water_Ion_Transport
+SLC12A2,fibroblasts,77.5,6.29462074889163,Osmosensing_Water_Ion_Transport
+SLC12A2,hepatocytes,10.6,3.53605290024021,Osmosensing_Water_Ion_Transport
+SLC12A2,macrophages,30.2,4.96347412397489,Osmosensing_Water_Ion_Transport
+SLC12A2,smooth muscle cells,39.3,5.33270793364061,Osmosensing_Water_Ion_Transport
+SLC12A2,suprabasal keratinocytes,38,5.28540221886225,Osmosensing_Water_Ion_Transport
+SLC6A13,basal keratinocytes,0,0,Taurine_Transport_Synthesis
+SLC6A13,cardiomyocytes,16.7,4.14567745519564,Taurine_Transport_Synthesis
+SLC6A13,fibroblasts,18.4,4.27798474729977,Taurine_Transport_Synthesis
+SLC6A13,hepatocytes,39.1,5.32553033156756,Taurine_Transport_Synthesis
+SLC6A13,macrophages,1.2,1.13750352374994,Taurine_Transport_Synthesis
+SLC6A13,smooth muscle cells,0.2,0.263034405833794,Taurine_Transport_Synthesis
+SLC6A13,suprabasal keratinocytes,0.1,0.137503523749935,Taurine_Transport_Synthesis
+SLC6A6,basal keratinocytes,75.3,6.25361115194717,Taurine_Transport_Synthesis
+SLC6A6,cardiomyocytes,47.8,5.60880924267552,Taurine_Transport_Synthesis
+SLC6A6,fibroblasts,26.4,4.77610398807317,Taurine_Transport_Synthesis
+SLC6A6,hepatocytes,0.2,0.263034405833794,Taurine_Transport_Synthesis
+SLC6A6,macrophages,104.4,6.71973105674985,Taurine_Transport_Synthesis
+SLC6A6,smooth muscle cells,51.4,5.71149490665009,Taurine_Transport_Synthesis
+SLC6A6,suprabasal keratinocytes,35,5.16992500144231,Taurine_Transport_Synthesis

@@ -1,5 +1,7 @@
-GSE_ID,Tissue,Modality,Paradigm
-GSE107934,Vastus_Lateralis,RNAseq_NCBI_Counts,Acute_Aerobic_1h_4h
-GSE120862,Vastus_Lateralis,RNAseq_NCBI_Counts,Acute_1h_4h_and_8wk_Endurance
-GSE28422,Vastus_Lateralis,Microarray_GPL570,Acute_and_12wk_Endurance
-GSE117070,Whole_Blood,Microarray_Paired,Acute_and_Chronic_Endurance
+GSE_ID,Reference,Tissue,Platform,Primary_Modality,Hygiene_Exclusion
+GSE107934,"Dickinson et al., 2018 (J Appl Physiol)",Vastus_Lateralis,Illumina_HiSeq_GRCh38_RNAseq,Aerobic_vs_Resistance_Crossover,Separated AE vs RE arms & 1h vs 4h biopsies
+GSE120862,"Popov et al., 2019 (AJP Endocrinol Metab)",Vastus_Lateralis,Illumina_HiSeq_GRCh38_RNAseq,Aerobic_1Leg_Acute_and_8wk_Endurance,Excluded non-exercised control leg (NE) & trained-acute bouts
+GSE117070,"HERITAGE Family Study (Clarke et al., 2019)",Vastus_Lateralis,Affymetrix_HG_U133_Plus_2_GPL570,Chronic_20wk_Endurance_HERITAGE,Corrected tissue to Vastus Lateralis (not Whole Blood)
+GSE28422,"Raue et al., 2012 (J Appl Physiol)",Vastus_Lateralis,Affymetrix_HG_U133_Plus_2_GPL570,Resistance_Young_18to30yr_Comparator,Excluded octogenarian Old (>=80 yr) arm; isolated Resistance comparator
+GSE28498,Buttner/Sakamoto WBC Exercise Study,Circulating_Leukocytes,Affymetrix_HuGene_1_0_ST_GPL6244,Acute_Treadmill_Endurance_WBC,Retained exact 1:1 paired t0 vs t1 athlete WBC samples
+GSE111552,Tonevitsky/PBMC Endurance Training Study,Circulating_Leukocytes,Affymetrix_HTA_2_0_GPL17586,Chronic_Endurance_Training_PBMC,Retained exact 1:1 paired Pa baseline vs Pb post-training PBMCs

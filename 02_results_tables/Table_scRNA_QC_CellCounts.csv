@@ -1,0 +1,5 @@
+Organ,GSE_ID,N_Donors,Raw_Cells_Loaded,PostQC_Cells,Median_Genes,Median_UMIs,Median_Mt_Pct,Annotated_Lineages
+Skeletal_Muscle,GSE147457;GSE143704,5,7261,6216,998.5,3352.5,3.33,FAP / Fibroblast; MuSC / Satellite; Myeloid / Immune; Pericyte / Smooth Muscle; Type II Myofiber; Vascular Endothelial
+Skin_Eccrine_Gland,GSE221927;GSE130973,8,17584,7270,1288,4068,2.79,Cutaneous Endothelial; Cutaneous Immune; Dermal Fibroblast; Eccrine Myoepithelial; Eccrine Secretory Clear/Dark; Epidermal Keratinocyte
+Kidney,GSE131882,2,7740,7189,2632,6256,0,Collecting Duct (PC/IC); Distal Convoluted Tubule; Loop of Henle / TAL; Podocyte / Glomerular; Proximal Tubule (PT); Renal Endothelial / Stroma
+Heart_Myocardium,GSE109816,14,8500,265,2245,41318,12.99,Cardiac Endothelial; Cardiac Fibroblast; Cardiac Macrophage/Immune; Mural / Smooth Muscle

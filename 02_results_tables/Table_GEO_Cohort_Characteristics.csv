@@ -1,0 +1,13 @@
+GSE_ID,Reference,Tissue,Platform,Modality_Class,Contrast,N_Paired_Subjects,n_Pre_Samples,n_Post_Samples,Total_Samples,Panel_Genes_Found,Hygiene_Exclusion
+GSE107934,"Dickinson et al., 2018 (J Appl Physiol)",Vastus_Lateralis,Illumina_GRCh38_TMM_log2CPM,Aerobic_Endurance,Acute_Aerobic_1h_vs_PRE,6,6,6,12,21,Separated AE vs RE arms & 1h vs 4h biopsies
+GSE107934,"Dickinson et al., 2018 (J Appl Physiol)",Vastus_Lateralis,Illumina_GRCh38_TMM_log2CPM,Aerobic_Endurance,Acute_Aerobic_4h_vs_PRE,5,5,5,10,21,Separated AE vs RE arms & 1h vs 4h biopsies
+GSE107934,"Dickinson et al., 2018 (J Appl Physiol)",Vastus_Lateralis,Illumina_GRCh38_TMM_log2CPM,Resistance_Comparator,Acute_Resistance_1h_vs_PRE,6,6,6,12,21,Separated AE vs RE arms & 1h vs 4h biopsies
+GSE107934,"Dickinson et al., 2018 (J Appl Physiol)",Vastus_Lateralis,Illumina_GRCh38_TMM_log2CPM,Resistance_Comparator,Acute_Resistance_4h_vs_PRE,6,6,6,12,21,Separated AE vs RE arms & 1h vs 4h biopsies
+GSE120862,"Popov et al., 2019 (AJP Endocrinol Metab)",Vastus_Lateralis,Illumina_GRCh38_TMM_log2CPM,Aerobic_Endurance,Acute_Aerobic_1h_vs_PRE,7,7,7,14,21,Excluded non-exercised control leg (NE) & trained-acute bouts
+GSE120862,"Popov et al., 2019 (AJP Endocrinol Metab)",Vastus_Lateralis,Illumina_GRCh38_TMM_log2CPM,Aerobic_Endurance,Acute_Aerobic_4h_vs_PRE,7,7,7,14,21,Excluded non-exercised control leg (NE) & trained-acute bouts
+GSE120862,"Popov et al., 2019 (AJP Endocrinol Metab)",Vastus_Lateralis,Illumina_GRCh38_TMM_log2CPM,Aerobic_Endurance,Chronic_Endurance_vs_PRE,7,7,7,14,21,Excluded non-exercised control leg (NE) & trained-acute bouts
+GSE117070,"HERITAGE Family Study (Clarke et al., 2019)",Vastus_Lateralis,GPL570,Aerobic_Endurance,Chronic_Endurance_vs_PRE,41,41,41,82,21,Corrected tissue to Vastus Lateralis (not Whole Blood)
+GSE28422,"Raue et al., 2012 (J Appl Physiol)",Vastus_Lateralis,GPL570,Resistance_Comparator,Acute_Resistance_4h_vs_PRE,15,15,15,30,21,Excluded octogenarian Old (>=80 yr) arm; isolated Resistance comparator
+GSE28422,"Raue et al., 2012 (J Appl Physiol)",Vastus_Lateralis,GPL570,Resistance_Comparator,Chronic_Resistance_12wk_vs_PRE,14,14,14,28,21,Excluded octogenarian Old (>=80 yr) arm; isolated Resistance comparator
+GSE28498,Buttner/Sakamoto WBC Exercise Study,Circulating_Leukocytes,GPL6244,Aerobic_Endurance,Acute_Aerobic_vs_PRE,19,19,19,38,21,Retained exact 1:1 paired t0 vs t1 athlete WBC samples
+GSE111552,Tonevitsky/PBMC Endurance Training Study,Circulating_Leukocytes,GPL17586,Aerobic_Endurance,Chronic_Endurance_vs_PRE,16,16,16,32,21,Retained exact 1:1 paired Pa baseline vs Pb post-training PBMCs

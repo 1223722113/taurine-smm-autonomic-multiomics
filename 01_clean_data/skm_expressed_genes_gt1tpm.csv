@@ -1,0 +1,12 @@
+Gene,Module,Median_TPM
+ATP2A1,Ca2_Handling_Vagal_Autonomic,1299.27
+ATP2A2,Ca2_Handling_Vagal_Autonomic,1018.44
+RYR1,Ca2_Handling_Vagal_Autonomic,423.538
+AQP1,Osmosensing_Water_Ion_Transport,57.9542
+SLC6A6,Taurine_Transport_Synthesis,20.0531
+CSAD,Taurine_Transport_Synthesis,6.56179
+SLC12A2,Osmosensing_Water_Ion_Transport,6.0034
+NFAT5,Osmosensing_Water_Ion_Transport,4.36352
+CDO1,Taurine_Transport_Synthesis,4.17418
+AQP4,Osmosensing_Water_Ion_Transport,2.80082
+AQP3,Osmosensing_Water_Ion_Transport,1.98851
