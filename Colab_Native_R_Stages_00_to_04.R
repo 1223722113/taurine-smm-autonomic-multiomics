@@ -1371,8 +1371,10 @@ entrez_map <- suppressMessages(bitr(meta_gene_z$SYMBOL, fromType = "SYMBOL", toT
 ranked_df  <- meta_gene_z |>
   inner_join(entrez_map, by = "SYMBOL") |>
   distinct(ENTREZID, .keep_all = TRUE) |>
-  mutate(t = Meta_Z, logFC = Mean_LFC) |>
+  mutate(t = Meta_Z, logFC = Mean_LFC, P_Meta = 2 * pnorm(-abs(Meta_Z)), FDR_Meta = p.adjust(P_Meta, method = "BH")) |>
   arrange(desc(t))
+
+fwrite(ranked_df, "01_clean_data/meta_acute4h_volcano_genes.csv")
 
 gene_list_entrez <- setNames(ranked_df$t, ranked_df$ENTREZID)
 
