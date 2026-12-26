@@ -1,9 +1,8 @@
 # ==============================================================================
 # [TOP] Google Colab Native R Runtime: Verify/Mount Google Drive & Unzip Pipeline
-# Style: Flat linear execution (ZERO curly braces)
-# Note: In Colab Native R runtime, click the left sidebar [Files -> Mount Drive]
-#       icon once so /content/drive/MyDrive is mounted before running, OR let
-#       the googledrive API fallback below pull/push directly.
+# Version: v4 Forensic-Audit Rebuilt (Flat linear execution — ZERO curly braces)
+# Note: In Colab Native R runtime, click [Files -> Mount Drive] OR allow the
+#       googledrive fallback / direct GitHub clone below to stage scripts/.
 # ==============================================================================
 
 drive_candidates <- c("/content/drive/MyDrive", "/content/drive/My Drive")
@@ -13,23 +12,18 @@ drive_root       <- if (length(drive_hits) > 0) drive_hits[1] else NA_character_
 work_dir <- "/content/Taurine_SMM_Pipeline"
 dir.create(work_dir, showWarnings = FALSE, recursive = TRUE)
 
-zip_name       <- "Taurine_SMM_Autonomic_MultiOmics_Pipeline-v2.zip"
-local_zip_path <- file.path("/content", zip_name)
-drive_zip_hits <- if (!is.na(drive_root)) list.files(drive_root, pattern = "^Taurine_SMM_Autonomic_MultiOmics_Pipeline-v2\\.zip$", recursive = TRUE, full.names = TRUE) else character(0)
+zip_candidates <- c("Taurine_SMM_Autonomic_MultiOmics_Pipeline-v4.zip", "Taurine_SMM_Autonomic_MultiOmics_Pipeline-v2.zip")
+drive_zip_hits <- if (!is.na(drive_root)) unlist(lapply(zip_candidates, function(z) list.files(drive_root, pattern = paste0("^", gsub("\\.", "\\\\.", z), "$"), recursive = TRUE, full.names = TRUE))) else character(0)
+local_zip_hits <- Filter(file.exists, file.path("/content", zip_candidates))
 
-if (length(drive_zip_hits) > 0) file.copy(drive_zip_hits[1], local_zip_path, overwrite = TRUE)
-if (!file.exists(local_zip_path) && is.na(drive_root)) message("[Drive Check] Local zip not in /content yet; attempting googledrive package fallback...")
-if (!file.exists(local_zip_path) && is.na(drive_root) && !("googledrive" %in% rownames(installed.packages()))) install.packages("googledrive", repos = "https://cloud.r-project.org")
-if (!file.exists(local_zip_path) && is.na(drive_root)) googledrive::drive_auth()
-if (!file.exists(local_zip_path) && is.na(drive_root)) googledrive::drive_download(zip_name, path = local_zip_path, overwrite = TRUE)
-if (!file.exists(local_zip_path)) stop("Cannot locate Taurine_SMM_Autonomic_MultiOmics_Pipeline-v2.zip in /content or Google Drive.")
+if (length(drive_zip_hits) > 0) unzip(drive_zip_hits[1], exdir = work_dir, overwrite = TRUE)
+if (length(drive_zip_hits) == 0 && length(local_zip_hits) > 0) unzip(local_zip_hits[1], exdir = work_dir, overwrite = TRUE)
+if (!file.exists(file.path(work_dir, "scripts", "00_setup_packages.R")) && nzchar(Sys.which("git"))) system(paste("git clone --depth 1 https://github.com/1223722113/taurine-smm-autonomic-multiomics.git", shQuote(work_dir)))
 
-unzip(local_zip_path, exdir = work_dir, overwrite = TRUE)
 setwd(work_dir)
-message("[TOP] Working directory set to: ", getwd())
-print(list.files(".", recursive = TRUE))
+message("[TOP v4] Working directory set to: ", getwd())
 
-# Helper function (ZERO curly braces) to report generated files & row counts after each stage
+# Helper (ZERO curly braces) to report generated files & row counts after each stage
 report_stage_outputs <- function(stage_label) local(
   expr = c(
     list.files("01_clean_data", full.names = TRUE),
@@ -46,7 +40,7 @@ report_stage_outputs <- function(stage_label) local(
     (function(tbl) list(msg = message("\n================ [REPORT: ", stage_label, "] ================"), pr = print(tbl), out = invisible(tbl)))()
 )
 
-# Helper function (ZERO curly braces) to sync 01_clean_data/ and 02_results_tables/ back to Google Drive
+# Helper (ZERO curly braces) to sync 01_clean_data/ and 02_results_tables/ back to Google Drive
 sync_results_to_drive <- function(stage_tag = "FINAL") local(
   expr = Filter(dir.exists, c("/content/drive/MyDrive", "/content/drive/My Drive")) |>
     (function(dhits) if (length(dhits) > 0) local(
@@ -59,11 +53,10 @@ sync_results_to_drive <- function(stage_tag = "FINAL") local(
           m  = message("[Drive Sync - ", stage_tag, "] Synced 01_clean_data/ and 02_results_tables/ -> ", dest_root)
         ))()
     ) else local(
-      expr = "/content/Taurine_SMM_Colab_Results_Bundle.zip" |>
+      expr = "/content/Taurine_SMM_Colab_Results_Bundle_v4.zip" |>
         (function(zout) list(
           rm = if (file.exists(zout)) unlink(zout) else NULL,
           z  = utils::zip(zout, files = c("01_clean_data", "02_results_tables")),
-          u  = if ("googledrive" %in% loadedNamespaces() && googledrive::drive_has_token()) googledrive::drive_put(zout, name = "Taurine_SMM_Colab_Results_Bundle.zip") else NULL,
           m  = message("[Colab Bundle Sync - ", stage_tag, "] Packaged 01_clean_data/ and 02_results_tables/ -> ", zout)
         ))()
     ))()
@@ -71,7 +64,7 @@ sync_results_to_drive <- function(stage_tag = "FINAL") local(
 
 
 # ==============================================================================
-# Script: 00_setup_packages.R (v3 Peer-Review Audited - Colab & Local Accelerated)
+# Script: 00_setup_packages.R (v4 Forensic-Audit Rebuilt - Colab & Local Accelerated)
 # Purpose: Project directory initialization & one-click CRAN/Bioc/GitHub setup
 # Style: Flat linear execution (ZERO curly braces for interactive R console)
 # ==============================================================================
@@ -103,7 +96,8 @@ proj_dirs <- c(
   "00_raw_data/gtex_eqtl",
   "01_clean_data",
   "02_results_tables",
-  "03_figures"
+  "03_figures",
+  "04_manuscript"
 )
 invisible(lapply(proj_dirs, dir.create, showWarnings = FALSE, recursive = TRUE))
 
@@ -117,7 +111,7 @@ missing_cran <- setdiff(cran_pkgs, rownames(installed.packages()))
 if (length(missing_cran) > 0) install.packages(missing_cran, dependencies = NA, Ncpus = ncpus_use)
 
 bioc_pkgs <- c(
-  "GEOquery", "Biobase", "limma", "edgeR", "sva", "GSVA",
+  "GEOquery", "Biobase", "limma", "edgeR", "sva", "GSVA", "GSEABase",
   "clusterProfiler", "ReactomePA", "org.Hs.eg.db", "AnnotationDbi",
   "hugene10sttranscriptcluster.db", "hta20transcriptcluster.db"
 )
@@ -139,9 +133,10 @@ still_missing <- setdiff(all_required, rownames(installed.packages()))
 if (length(still_missing) > 0) stop("Missing required packages after installation: ", paste(still_missing, collapse = ", "))
 
 writeLines(capture.output(sessionInfo()), "02_results_tables/R_session_info.txt")
-message("[00_setup_packages v3] All ", length(all_required), " packages verified and directory tree initialized.")
+message("[00_setup_packages v4] All ", length(all_required), " packages verified and directory tree initialized.")
 
 report_stage_outputs("Stage_00_Setup_Packages")
+
 
 # ==============================================================================
 # Script: 01_gtex_hpa_baseline.R (v3 Peer-Review Audited)
@@ -222,18 +217,24 @@ gtex_long <- gtex_panel |>
 
 fwrite(gtex_long, "01_clean_data/gtex_target_panel_tpm.csv")
 
-# Export list of skeletal-muscle expressed panel genes (Median_TPM >= 1.0) to filter out unexpressed background noise in Stage 03 rmcorr
+# Export list of skeletal-muscle & whole-blood expressed panel genes (Median_TPM >= 1.0) to filter out unexpressed background noise in Stage 03
 skm_expressed <- gtex_long |>
   filter(Tissue == "Muscle - Skeletal", Median_TPM >= 1.0) |>
   select(Gene, Module, Median_TPM) |>
   arrange(desc(Median_TPM))
 fwrite(skm_expressed, "01_clean_data/skm_expressed_genes_gt1tpm.csv")
 
-# 4. Parse HPA consensus tissue nTPM across matching target organs (including Liver positive control)
+wbc_expressed <- gtex_long |>
+  filter(Tissue == "Whole Blood", Median_TPM >= 1.0) |>
+  select(Gene, Module, Median_TPM) |>
+  arrange(desc(Median_TPM))
+fwrite(wbc_expressed, "01_clean_data/wbc_expressed_genes_gt1tpm.csv")
+
+# 4. Parse HPA consensus tissue nTPM across matching target organs (including Liver positive control & hematopoietic organs)
 hpa_files_found <- list.files("00_raw_data/gtex_hpa", pattern = "rna_tissue_consensus.*\\.tsv$", full.names = TRUE)
 hpa_raw <- fread(hpa_files_found[1])
 colnames(hpa_raw)[1:4] <- c("Ensembl_ID", "Gene", "Tissue", "nTPM")
-target_hpa_tissues <- c("skeletal muscle", "liver", "heart muscle", "kidney", "skin", "total pbmc")
+target_hpa_tissues <- c("skeletal muscle", "liver", "heart muscle", "kidney", "skin", "bone marrow", "spleen", "lymph node")
 
 hpa_long <- hpa_raw |>
   filter(Gene %in% gene_panel$Gene, tolower(Tissue) %in% target_hpa_tissues) |>
@@ -244,20 +245,43 @@ hpa_long <- hpa_raw |>
 
 fwrite(hpa_long, "01_clean_data/hpa_target_panel_ntpm.csv")
 
-# Parse HPA Single-Cell Type consensus nTPM for orthogonal cell-type cross-validation
+# Parse HPA v24 Single-Cell Type consensus nTPM for orthogonal cell-type cross-validation
 hpa_sc_found <- list.files("00_raw_data/gtex_hpa", pattern = "rna_single_cell_type.*\\.tsv$", full.names = TRUE)
+hpa_sc_targets <- c(
+  "myonuclei", "myosatellite cells", "fibro-adipogenic progenitors", "cardiomyocytes", "hepatocytes",
+  "proximal tubule cells", "distal convoluted tubule cells", "loop of henle epithelial cells",
+  "renal collecting duct principal cells", "renal collecting duct intercalated cells", "podocytes",
+  "basal keratinocytes", "suprabasal keratinocytes", "vascular endothelial cells",
+  "fibroblasts", "smooth muscle cells", "monocytes", "t-cells", "b-cells", "neutrophils", "macrophages"
+)
 hpa_sc_long <- if (length(hpa_sc_found) == 0) tibble() else fread(hpa_sc_found[1]) |>
   (function(dt) setNames(dt[, 1:4], c("Ensembl_ID", "Gene", "Cell_Type", "nTPM")))() |>
-  filter(Gene %in% gene_panel$Gene, tolower(Cell_Type) %in% c(
-    "skeletal myocytes", "cardiomyocytes", "proximal tubular cells", "collecting duct cells",
-    "distal tubular cells", "hepatocytes", "exocrine glandular cells", "basal keratinocytes",
-    "suprabasal keratinocytes", "fibroblasts", "endothelial cells", "smooth muscle cells", "macrophages"
-  )) |>
+  filter(Gene %in% gene_panel$Gene, tolower(Cell_Type) %in% hpa_sc_targets) |>
   group_by(Gene, Cell_Type) |>
   summarise(nTPM = max(as.numeric(nTPM), na.rm = TRUE), .groups = "drop") |>
   mutate(Log2_nTPM = log2(nTPM + 1)) |>
   left_join(gene_panel, by = "Gene")
 if (nrow(hpa_sc_long) > 0) fwrite(hpa_sc_long, "01_clean_data/hpa_single_cell_type_ntpm.csv")
+
+# Quantitative GTEx v8 vs HPA v24 cross-atlas concordance across shared organs
+gtex_hpa_map <- tibble(
+  GTEx_Tissue = c("Muscle - Skeletal", "Liver", "Heart - Left Ventricle", "Kidney - Cortex", "Skin - Sun Exposed (Lower leg)"),
+  HPA_Tissue  = c("skeletal muscle",   "liver", "heart muscle",           "kidney",          "skin")
+)
+gtex_hpa_merged <- gtex_long |>
+  inner_join(gtex_hpa_map, by = c("Tissue" = "GTEx_Tissue")) |>
+  inner_join(mutate(hpa_long, HPA_Tissue = tolower(Tissue)), by = c("Gene", "HPA_Tissue", "Module"))
+
+gtex_hpa_cor <- gtex_hpa_merged |>
+  group_by(HPA_Tissue) |>
+  summarise(
+    N_Genes       = n(),
+    Spearman_Rho  = suppressWarnings(cor(Median_TPM, nTPM, method = "spearman", use = "complete.obs")),
+    Spearman_P    = suppressWarnings(cor.test(Median_TPM, nTPM, method = "spearman", exact = FALSE)$p.value),
+    Pearson_Log2  = suppressWarnings(cor(Log2_TPM, Log2_nTPM, method = "pearson", use = "complete.obs")),
+    .groups       = "drop"
+  )
+fwrite(gtex_hpa_cor, "02_results_tables/Table1B_GTEx_HPA_Concordance.csv")
 
 # 5. Export Table 1 & Skeletal Muscle vs Hepatic Positive-Control Biosynthesis Comparison
 table1_summary <- gtex_long |>
@@ -266,6 +290,7 @@ table1_summary <- gtex_long |>
   arrange(match(Gene, gene_panel$Gene))
 
 get_gtex_val <- function(g_nm, t_nm) gtex_long$Median_TPM[gtex_long$Gene == g_nm & gtex_long$Tissue == t_nm][1]
+get_hpa_val  <- function(g_nm, t_nm) hpa_long$nTPM[hpa_long$Gene == g_nm & tolower(hpa_long$Tissue) == tolower(t_nm)][1]
 
 slc6a6_skm <- get_gtex_val("SLC6A6",  "Muscle - Skeletal")
 slc6a13_skm <- get_gtex_val("SLC6A13", "Muscle - Skeletal")
@@ -279,37 +304,58 @@ csad_liv   <- get_gtex_val("CSAD",    "Liver")
 cdo1_liv   <- get_gtex_val("CDO1",    "Liver")
 fmo1_liv   <- get_gtex_val("FMO1",    "Liver")
 
+hpa_slc6a6_skm <- get_hpa_val("SLC6A6", "skeletal muscle")
+hpa_slc6a6_liv <- get_hpa_val("SLC6A6", "liver")
+hpa_cdo1_skm   <- get_hpa_val("CDO1",   "skeletal muscle")
+hpa_cdo1_liv   <- get_hpa_val("CDO1",   "liver")
+hpa_csad_skm   <- get_hpa_val("CSAD",   "skeletal muscle")
+hpa_csad_liv   <- get_hpa_val("CSAD",   "liver")
+
 ratio_note <- tibble(
   Metric = c(
     "SKM_SLC6A6_TPM", "SKM_SLC6A13_TPM", "SKM_CSAD_TPM", "SKM_CDO1_TPM", "SKM_FMO1_TPM",
     "Liver_SLC6A6_TPM", "Liver_SLC6A13_TPM", "Liver_CSAD_TPM", "Liver_CDO1_TPM", "Liver_FMO1_TPM",
     "SLC6A6_to_CSAD_Fold", "SLC6A6_to_CDO1_Fold",
-    "Liver_to_SKM_CDO1_Fold", "Liver_to_SKM_FMO1_Fold", "Liver_to_SKM_SLC6A13_Fold"
+    "SKM_to_Liver_SLC6A6_Fold", "Liver_to_SKM_CSAD_Fold",
+    "Liver_to_SKM_CDO1_Fold", "Liver_to_SKM_FMO1_Fold", "Liver_to_SKM_SLC6A13_Fold",
+    "HPA_SKM_SLC6A6_nTPM", "HPA_Liver_SLC6A6_nTPM", "HPA_SKM_to_Liver_SLC6A6_Fold",
+    "HPA_SKM_CDO1_nTPM", "HPA_Liver_CDO1_nTPM", "HPA_Liver_to_SKM_CDO1_Fold",
+    "HPA_SKM_CSAD_nTPM", "HPA_Liver_CSAD_nTPM", "HPA_Liver_to_SKM_CSAD_Fold"
   ),
   Value = c(
     slc6a6_skm, slc6a13_skm, csad_skm, cdo1_skm, fmo1_skm,
     slc6a6_liv, slc6a13_liv, csad_liv, cdo1_liv, fmo1_liv,
     slc6a6_skm / pmax(csad_skm, 0.01), slc6a6_skm / pmax(cdo1_skm, 0.01),
-    cdo1_liv / pmax(cdo1_skm, 0.01), fmo1_liv / pmax(fmo1_skm, 0.01), slc6a13_liv / pmax(slc6a13_skm, 0.01)
+    slc6a6_skm / pmax(slc6a6_liv, 0.01), csad_liv / pmax(csad_skm, 0.01),
+    cdo1_liv / pmax(cdo1_skm, 0.01), fmo1_liv / pmax(fmo1_skm, 0.01), slc6a13_liv / pmax(slc6a13_skm, 0.01),
+    hpa_slc6a6_skm, hpa_slc6a6_liv, hpa_slc6a6_skm / pmax(hpa_slc6a6_liv, 0.01),
+    hpa_cdo1_skm, hpa_cdo1_liv, hpa_cdo1_liv / pmax(hpa_cdo1_skm, 0.01),
+    hpa_csad_skm, hpa_csad_liv, hpa_csad_liv / pmax(hpa_csad_skm, 0.01)
   )
 )
 
 fwrite(table1_summary, "02_results_tables/Table1_CrossTissue_Baseline_Abundance.csv")
 fwrite(ratio_note,     "02_results_tables/SKM_Ceiling_Transporter_Synthesis_Ratio.csv")
-message("[01_gtex_hpa_baseline v3] Completed GTEx v8 (with Liver control) & HPA tissue/single-cell baseline extraction.")
+message("[01_gtex_hpa_baseline v4] Completed GTEx v8 (with Liver control) & HPA v24 tissue/single-cell cross-validation.")
 
 report_stage_outputs("Stage_01_GTEx_HPA_Baseline")
-sync_results_to_drive("Stage_01")
+
 
 # ==============================================================================
-# Script: 02_geo_paired_scrna_extract.R (v3 Peer-Review Audited)
-# Purpose: Stage 1B - Audited NCBI GEO paired human exercise cohorts (fixing
-#          GSE117070 -> Vastus Lateralis HERITAGE 20-wk AE; separating GSE107934
-#          AE vs RE and 1h vs 4h; restricting GSE120862 to exercised leg Ex;
-#          restricting GSE28422 to Young 18-30 yr Resistance comparator with exact
-#          CEL subject pairing; adding genuine paired human circulating leukocyte/
-#          PBMC endurance cohorts GSE28498 & GSE111552 without cross-platform
-#          ComBat distortion) + Genuine 4-Organ Human scRNA-seq/snRNA-seq Seurat v5
+# Script: 02_geo_paired_scrna_extract.R (v4 Forensic-Audit Rebuilt)
+# Purpose: Stage 1B - Audited NCBI GEO paired human exercise cohorts (exact
+#          verified citations: Clarke 2017/Takeshita 2021 HERITAGE GSE117070,
+#          Dickinson 2018 GSE107934, Popov 2019 GSE120862, Raue 2012 GSE28422
+#          Young Resistance comparator, Sakharov 2012 GSE28498 WBC, Silva &
+#          Pereira GSE111552 PBMC; zero cross-platform ComBat merging) +
+#          Genuine 4-Organ Adult Human Seurat v5 snRNA/scRNA Atlas:
+#          1) Skeletal Muscle snRNA-seq: GSE167186 (Perez 2022, 6 young 19-22y
+#             donors -> authentic Type I & Type IIa/IIx adult human myonuclei!)
+#          2) Skin & Eccrine Gland scRNA-seq: GSE221927 (Tie 2024, aged 68-83y)
+#             + GSE130973 (Sole-Boldo 2020, 25-70y)
+#          3) Adult Human Kidney snRNA-seq: GSE131882 (Wilson 2019, controls)
+#          4) Adult Human Myocardium scRNA-seq: GSE109816 (Wang 2020, 21-52y,
+#             lineage-aware mt < 72% cardiomyocyte QC preserving adult CMs!)
 # Style: Flat linear execution (ZERO curly braces)
 # ==============================================================================
 
@@ -358,11 +404,25 @@ fwrite(audit_tbl, "02_results_tables/GEO_Automated_Search_Audit.csv")
 
 cohort_registry <- tibble(
   GSE_ID             = c("GSE107934", "GSE120862", "GSE117070", "GSE28422", "GSE28498", "GSE111552"),
-  Reference          = c("Dickinson et al., 2018 (J Appl Physiol)", "Popov et al., 2019 (AJP Endocrinol Metab)", "HERITAGE Family Study (Clarke et al., 2019)", "Raue et al., 2012 (J Appl Physiol)", "Buttner/Sakamoto WBC Exercise Study", "Tonevitsky/PBMC Endurance Training Study"),
+  Reference          = c(
+    "Dickinson et al., 2018 (J Appl Physiol)",
+    "Popov et al., 2019 (AJP Endocrinol Metab)",
+    "HERITAGE Study (Clarke et al., 2017; Takeshita et al., 2021)",
+    "Raue et al., 2012 (J Appl Physiol)",
+    "Sakharov et al., 2012 (Eur J Appl Physiol)",
+    "Silva & Pereira (GEO GSE111552; PBMC 18-wk Endurance)"
+  ),
   Tissue             = c("Vastus_Lateralis", "Vastus_Lateralis", "Vastus_Lateralis", "Vastus_Lateralis", "Circulating_Leukocytes", "Circulating_Leukocytes"),
   Platform           = c("Illumina_HiSeq_GRCh38_RNAseq", "Illumina_HiSeq_GRCh38_RNAseq", "Affymetrix_HG_U133_Plus_2_GPL570", "Affymetrix_HG_U133_Plus_2_GPL570", "Affymetrix_HuGene_1_0_ST_GPL6244", "Affymetrix_HTA_2_0_GPL17586"),
-  Primary_Modality   = c("Aerobic_vs_Resistance_Crossover", "Aerobic_1Leg_Acute_and_8wk_Endurance", "Chronic_20wk_Endurance_HERITAGE", "Resistance_Young_18to30yr_Comparator", "Acute_Treadmill_Endurance_WBC", "Chronic_Endurance_Training_PBMC"),
-  Hygiene_Exclusion  = c("Separated AE vs RE arms & 1h vs 4h biopsies", "Excluded non-exercised control leg (NE) & trained-acute bouts", "Corrected tissue to Vastus Lateralis (not Whole Blood)", "Excluded octogenarian Old (>=80 yr) arm; isolated Resistance comparator", "Retained exact 1:1 paired t0 vs t1 athlete WBC samples", "Retained exact 1:1 paired Pa baseline vs Pb post-training PBMCs")
+  Primary_Modality   = c("Aerobic_vs_Resistance_Crossover", "Aerobic_1Leg_Acute_and_8wk_Endurance", "Chronic_20wk_Endurance_HERITAGE", "Resistance_Young_18to30yr_Comparator", "Acute_Treadmill_Endurance_WBC", "Chronic_18wk_Endurance_Training_PBMC"),
+  Hygiene_Exclusion  = c(
+    "Separated AE vs RE arms & 1h vs 4h biopsies",
+    "Excluded non-exercised control leg (NE) & trained-acute bouts",
+    "Verified Vastus Lateralis HERITAGE 20-wk aerobic cohort (not Whole Blood)",
+    "Excluded octogenarian Old (>=80 yr) arm; isolated Young Resistance comparator",
+    "Retained exact 1:1 paired t0 vs t1 athlete WBC samples (N=19 pairs)",
+    "Retained exact 1:1 paired Pa baseline vs Pb post-18wk PBMC samples (N=16 pairs, age 19-30 yr)"
+  )
 )
 fwrite(cohort_registry, "01_clean_data/GEO_Included_Cohorts_Registry.csv")
 
@@ -376,8 +436,6 @@ download_file_robust <- function(url_str, dest_str, min_b = 1000) if (!file.exis
   error = function(e) system2("curl", c("-L", "--retry", "5", "--retry-delay", "5", "-o", shQuote(dest_str), shQuote(url_str)))
 )
 
-# Union-align a list of sparse gene x cell matrices onto a shared gene index (missing genes = 0),
-# prefixing barcodes with S<k>_ so cells from different samples/datasets never collide
 align_sparse_union <- function(mat_list) local(
   expr = sort(unique(unlist(lapply(mat_list, rownames)))) |>
     (function(all_genes) do.call(cbind, Map(function(m, k) as(m, "TsparseMatrix") |>
@@ -472,15 +530,11 @@ load_rnaseq_native <- function(gse, tissue_lbl) local(
     ))()
 )
 
-# Skip re-parsing 6 bulk cohorts if clean native bundle & characteristics table are already cached on disk
-bulk_already_cached <- all(file.exists(c(
-  "01_clean_data/geo_cohort_matrices_list.rds",
-  "01_clean_data/geo_harmonized_sample_metadata.csv",
-  "02_results_tables/Table_GEO_Cohort_Characteristics.csv",
-  "01_clean_data/geo_paired_target_long.csv"
-)))
-
-if (!bulk_already_cached) local(
+# ==============================================================================
+# 3. BUILD 6-COHORT NATIVE PAIRED BULK EXPRESSION BUNDLE (v4)
+# ==============================================================================
+bulk_rds_v4 <- "01_clean_data/geo_cohort_matrices_list.rds"
+if (!file.exists(bulk_rds_v4) || file.info(bulk_rds_v4)$size < 1e5) local(
   expr = list(
     r107934 = load_rnaseq_native("GSE107934", "Vastus_Lateralis"),
     r120862 = load_rnaseq_native("GSE120862", "Vastus_Lateralis"),
@@ -537,53 +591,102 @@ if (!bulk_already_cached) local(
               GSE28498  = fn$pk_obj(ro$r28498,  md$m289, fn$mk_pair(md$m289, "PRE", "WBC_ACUTE_AE", "Acute_Aerobic_vs_PRE", "Aerobic_Endurance"), "Aerobic_Endurance"),
               GSE111552 = fn$pk_obj(ro$r111552, md$m111, fn$mk_pair(md$m111, "PRE", "PBMC_CHRONIC_AE", "Chronic_Endurance_vs_PRE", "Aerobic_Endurance"), "Aerobic_Endurance")
             ))() |>
-            (function(cb) list(
-              sv1 = saveRDS(cb, "01_clean_data/geo_cohort_matrices_list.rds"),
-              sv2 = fwrite(bind_rows(lapply(cb, `[[`, "Sample_Meta")), "01_clean_data/geo_harmonized_sample_metadata.csv"),
-              sv3 = fwrite(bind_rows(lapply(cb, function(cobj) cobj$Pairs |> group_by(Contrast, Modality_Class) |> summarise(GSE_ID = cobj$GSE_ID, Tissue = cobj$Tissue, Platform = cobj$Platform, N_Paired_Subjects = n_distinct(Subject_ID), n_Pre_Samples = n_distinct(Pre_Sample), n_Post_Samples = n_distinct(Post_Sample), Total_Samples = n_distinct(Pre_Sample) + n_distinct(Post_Sample), Panel_Genes_Found = length(intersect(gene_panel$Gene, rownames(cobj$Expr))), .groups = "drop"))) |> left_join(cohort_registry |> select(GSE_ID, Reference, Hygiene_Exclusion), by = "GSE_ID") |> select(GSE_ID, Reference, Tissue, Platform, Modality_Class, Contrast, N_Paired_Subjects, n_Pre_Samples, n_Post_Samples, Total_Samples, Panel_Genes_Found, Hygiene_Exclusion), "02_results_tables/Table_GEO_Cohort_Characteristics.csv"),
-              sv4 = fwrite(bind_rows(lapply(cb, function(cobj) local(expr = intersect(gene_panel$Gene, rownames(cobj$Expr)) |> (function(gset) bind_rows(lapply(split(cobj$Pairs, cobj$Pairs$Contrast), function(p_df) bind_rows(as.data.frame(cobj$Expr[gset, p_df$Pre_Sample, drop = FALSE]) |> tibble::rownames_to_column("Gene") |> pivot_longer(cols = -Gene, names_to = "Sample_ID", values_to = "Log2_Expr") |> inner_join(p_df |> select(Subject_ID, Sample_ID = Pre_Sample, Contrast, Modality_Class), by = "Sample_ID") |> mutate(Role = "PRE", Pre_Ref = Log2_Expr), as.data.frame(cobj$Expr[gset, p_df$Post_Sample, drop = FALSE]) |> tibble::rownames_to_column("Gene") |> pivot_longer(cols = -Gene, names_to = "Sample_ID", values_to = "Log2_Expr") |> inner_join(p_df |> select(Subject_ID, Sample_ID = Post_Sample, Pre_Sample, Contrast, Modality_Class), by = "Sample_ID") |> mutate(Role = "POST", Pre_Ref = as.numeric(cobj$Expr[cbind(match(Gene, rownames(cobj$Expr)), match(Pre_Sample, colnames(cobj$Expr)))])) |> select(-Pre_Sample)) |> mutate(GSE_ID = cobj$GSE_ID, Tissue = cobj$Tissue, Platform = cobj$Platform, Delta_From_Pre = Log2_Expr - Pre_Ref, Timepoint_Detail = ifelse(Role == "PRE", "PRE", Contrast)))))()))) |> left_join(gene_panel, by = "Gene"), "01_clean_data/geo_paired_target_long.csv")
-            ))()
+            (function(cb) saveRDS(cb, bulk_rds_v4))()
         ))()
     ))()
 )
 
-meta_all <- fread("01_clean_data/geo_harmonized_sample_metadata.csv")
-if (!file.exists("02_results_tables/Table_GEO_Cohort_Characteristics.csv") && file.exists("01_clean_data/geo_cohort_matrices_list.rds")) local(
-  expr = readRDS("01_clean_data/geo_cohort_matrices_list.rds") |>
-    (function(cb) fwrite(bind_rows(lapply(cb, function(cobj) cobj$Pairs |> group_by(Contrast, Modality_Class) |> summarise(GSE_ID = cobj$GSE_ID, Tissue = cobj$Tissue, Platform = cobj$Platform, N_Paired_Subjects = n_distinct(Subject_ID), n_Pre_Samples = n_distinct(Pre_Sample), n_Post_Samples = n_distinct(Post_Sample), Total_Samples = n_distinct(Pre_Sample) + n_distinct(Post_Sample), Panel_Genes_Found = length(intersect(gene_panel$Gene, rownames(cobj$Expr))), .groups = "drop"))) |> left_join(cohort_registry |> select(GSE_ID, Reference, Hygiene_Exclusion), by = "GSE_ID") |> select(GSE_ID, Reference, Tissue, Platform, Modality_Class, Contrast, N_Paired_Subjects, n_Pre_Samples, n_Post_Samples, Total_Samples, Panel_Genes_Found, Hygiene_Exclusion), "02_results_tables/Table_GEO_Cohort_Characteristics.csv"))()
+# Always refresh clean metadata, verified cohort characteristics table, and paired target long table from RDS
+cohort_bundle_v4 <- readRDS(bulk_rds_v4)
+fwrite(bind_rows(lapply(cohort_bundle_v4, `[[`, "Sample_Meta")), "01_clean_data/geo_harmonized_sample_metadata.csv")
+fwrite(
+  bind_rows(lapply(cohort_bundle_v4, function(cobj) cobj$Pairs |>
+    group_by(Contrast, Modality_Class) |>
+    summarise(
+      GSE_ID            = cobj$GSE_ID,
+      Tissue            = cobj$Tissue,
+      Platform          = cobj$Platform,
+      N_Paired_Subjects = n_distinct(Subject_ID),
+      n_Pre_Samples     = n_distinct(Pre_Sample),
+      n_Post_Samples    = n_distinct(Post_Sample),
+      Total_Samples     = n_distinct(Pre_Sample) + n_distinct(Post_Sample),
+      Panel_Genes_Found = length(intersect(gene_panel$Gene, rownames(cobj$Expr))),
+      .groups           = "drop"
+    ))) |>
+    left_join(cohort_registry |> select(GSE_ID, Reference, Hygiene_Exclusion), by = "GSE_ID") |>
+    select(GSE_ID, Reference, Tissue, Platform, Modality_Class, Contrast, N_Paired_Subjects, n_Pre_Samples, n_Post_Samples, Total_Samples, Panel_Genes_Found, Hygiene_Exclusion),
+  "02_results_tables/Table_GEO_Cohort_Characteristics.csv"
 )
+fwrite(
+  bind_rows(lapply(cohort_bundle_v4, function(cobj) local(
+    expr = intersect(gene_panel$Gene, rownames(cobj$Expr)) |>
+      (function(gset) bind_rows(lapply(split(cobj$Pairs, cobj$Pairs$Contrast), function(p_df) bind_rows(
+        as.data.frame(cobj$Expr[gset, p_df$Pre_Sample, drop = FALSE]) |>
+          tibble::rownames_to_column("Gene") |>
+          pivot_longer(cols = -Gene, names_to = "Sample_ID", values_to = "Log2_Expr") |>
+          inner_join(p_df |> select(Subject_ID, Sample_ID = Pre_Sample, Contrast, Modality_Class), by = "Sample_ID") |>
+          mutate(Role = "PRE", Pre_Ref = Log2_Expr),
+        as.data.frame(cobj$Expr[gset, p_df$Post_Sample, drop = FALSE]) |>
+          tibble::rownames_to_column("Gene") |>
+          pivot_longer(cols = -Gene, names_to = "Sample_ID", values_to = "Log2_Expr") |>
+          inner_join(p_df |> select(Subject_ID, Sample_ID = Post_Sample, Pre_Sample, Contrast, Modality_Class), by = "Sample_ID") |>
+          mutate(Role = "POST", Pre_Ref = as.numeric(cobj$Expr[cbind(match(Gene, rownames(cobj$Expr)), match(Pre_Sample, colnames(cobj$Expr)))])) |>
+          select(-Pre_Sample)
+      ) |> mutate(GSE_ID = cobj$GSE_ID, Tissue = cobj$Tissue, Platform = cobj$Platform, Delta_From_Pre = Log2_Expr - Pre_Ref, Timepoint_Detail = ifelse(Role == "PRE", "PRE", Contrast)))))()
+  ))) |> left_join(gene_panel, by = "Gene"),
+  "01_clean_data/geo_paired_target_long.csv"
+)
+
+meta_all <- fread("01_clean_data/geo_harmonized_sample_metadata.csv")
+rm(cohort_bundle_v4)
 invisible(gc())
 
 # ==============================================================================
-# 4. GENUINE 4-ORGAN HUMAN scRNA-seq / snRNA-seq SEURAT v5 PIPELINE
-#    1) Skeletal Muscle Myofibers & Niche: GSE147457 (adult donors only, scRNA) + GSE143704
-#    2) Skin & Eccrine Sweat Gland:        GSE221927 (isolated eccrine 10x h5) + GSE130973
-#    3) Adult Human Kidney:                GSE131882 (control adult human kidney snRNA)
-#    4) Adult Human Myocardium:            GSE109816 (normal adult human heart scRNA)
+# 4. GENUINE 4-ORGAN ADULT HUMAN snRNA-seq / scRNA-seq SEURAT v5 PIPELINE (v4)
+#    Z-scored cluster specificity annotation (eliminating constitutive bias),
+#    authentic adult Type I/II myonuclei (GSE167186 snRNA-seq), and lineage-
+#    aware cardiomyocyte mitochondrial QC (GSE109816 Wang et al. 2020)
 # ==============================================================================
 get_norm_mat <- function(so) tryCatch(
   SeuratObject::LayerData(so, assay = "RNA", layer = "data"),
   error = function(e) Seurat::GetAssayData(so, assay = "RNA", slot = "data")
 )
 
-mean_marker_by_cluster <- function(norm_mat, cl_vec, markers_vec) local(
-  expr = intersect(markers_vec, rownames(norm_mat)) |>
-    (function(mhit) if (length(mhit) == 0) setNames(rep(0, length(unique(cl_vec))), sort(unique(cl_vec))) else sapply(sort(unique(cl_vec)), function(cid) mean(Matrix::rowMeans(norm_mat[mhit, cl_vec == cid, drop = FALSE]), na.rm = TRUE)))()
+get_counts_mat <- function(so) tryCatch(
+  SeuratObject::LayerData(so, assay = "RNA", layer = "counts"),
+  error = function(e) Seurat::GetAssayData(so, assay = "RNA", slot = "counts")
+)
+
+# Compute Z-scored marker enrichment across clusters so high-baseline ubiquitous genes never hijack annotation
+zscore_marker_by_cluster <- function(norm_mat, cl_vec, markers_vec) local(
+  expr = list(cls = sort(unique(cl_vec)), mhit = intersect(markers_vec, rownames(norm_mat))) |>
+    (function(st) if (length(st$mhit) == 0) setNames(rep(-99, length(st$cls)), st$cls) else do.call(rbind, lapply(st$mhit, function(g) local(
+      expr = sapply(st$cls, function(cid) mean(as.numeric(norm_mat[g, cl_vec == cid]), na.rm = TRUE)) |>
+        (function(v) if (length(v) <= 1 || is.na(sd(v)) || sd(v) < 1e-8) rep(0, length(v)) else (v - mean(v)) / sd(v))()
+    ))) |>
+      (function(zmat) setNames(colMeans(zmat, na.rm = TRUE), st$cls))())()
 )
 
 assign_cluster_labels <- function(so, signature_list) local(
   expr = list(nmat = get_norm_mat(so), cl = as.character(Seurat::Idents(so))) |>
     (function(st) local(
-      expr = do.call(rbind, lapply(names(signature_list), function(lbl) mean_marker_by_cluster(st$nmat, st$cl, signature_list[[lbl]]))) |>
+      expr = do.call(rbind, lapply(names(signature_list), function(lbl) zscore_marker_by_cluster(st$nmat, st$cl, signature_list[[lbl]]))) |>
         (function(score_mat) setNames(
-          names(signature_list)[apply(score_mat, 2, function(col_v) if (max(col_v, na.rm = TRUE) <= 0) 1L else which.max(col_v))],
+          names(signature_list)[apply(score_mat, 2, function(col_v) if (all(is.na(col_v))) 1L else which.max(col_v))],
           sort(unique(st$cl))
         ))() |>
         (function(cmap) unname(cmap[st$cl]))()
     ))()
 )
 
-process_seurat_organ <- function(counts_mat, organ_nm, gse_tag, n_donors, sig_list, max_cells_cap = 10000L) local(
+filter_organ_qc <- function(so1, max_mt_pct = 15, cm_mt_aware = FALSE, min_feat = 300) if (!cm_mt_aware) so1[, which(so1$nFeature_RNA >= min_feat & (is.na(so1$percent.mt) | so1$percent.mt < max_mt_pct))] else local(
+  expr = get_counts_mat(so1) |>
+    (function(cm) intersect(c("TNNT2", "MYH7", "ACTN2", "RYR2", "MYL2"), rownames(cm)) |>
+      (function(cm_g) (if (length(cm_g) > 0) as.numeric(Matrix::colSums(cm[cm_g, , drop = FALSE])) else rep(0, ncol(so1))) |>
+        (function(cm_umi) so1[, which(so1$nFeature_RNA >= min_feat & (is.na(so1$percent.mt) | so1$percent.mt < 20 | (so1$percent.mt < 72 & cm_umi >= 5)))])())())()
+)
+
+process_seurat_organ <- function(counts_mat, organ_nm, gse_tag, assay_type, n_donors, donor_age_note, qc_mito_rule, sig_list, max_cells_cap = 10000L, max_mt_pct = 15, cm_mt_aware = FALSE, res_cl = 0.5) local(
   expr = counts_mat |>
     (function(cmat) if (ncol(cmat) > max_cells_cap) cmat[, sort(sample.int(ncol(cmat), max_cells_cap))] else cmat)() |>
     (function(cmat) list(
@@ -592,13 +695,13 @@ process_seurat_organ <- function(counts_mat, organ_nm, gse_tag, n_donors, sig_li
     ))() |>
     (function(st) local(
       expr = Seurat::PercentageFeatureSet(st$so, pattern = "^MT-", col.name = "percent.mt") |>
-        (function(so1) so1[, which(so1$nFeature_RNA > 300 & (is.na(so1$percent.mt) | so1$percent.mt < 15))])() |>
+        (function(so1) filter_organ_qc(so1, max_mt_pct = max_mt_pct, cm_mt_aware = cm_mt_aware, min_feat = 300))() |>
         Seurat::NormalizeData(verbose = FALSE) |>
         Seurat::FindVariableFeatures(nfeatures = 2000, verbose = FALSE) |>
         Seurat::ScaleData(verbose = FALSE) |>
         Seurat::RunPCA(npcs = 20, verbose = FALSE) |>
         Seurat::FindNeighbors(dims = 1:15, verbose = FALSE) |>
-        Seurat::FindClusters(resolution = 0.5, verbose = FALSE) |>
+        Seurat::FindClusters(resolution = res_cl, verbose = FALSE) |>
         Seurat::RunUMAP(dims = 1:15, verbose = FALSE) |>
         (function(so2) local(
           expr = assign_cluster_labels(so2, sig_list) |>
@@ -611,62 +714,72 @@ process_seurat_organ <- function(counts_mat, organ_nm, gse_tag, n_donors, sig_li
                 (function(res) local(
                   expr = list(
                     qc_row = tibble(
-                      Organ             = organ_nm,
-                      GSE_ID            = gse_tag,
-                      N_Donors          = as.integer(n_donors),
-                      Raw_Cells_Loaded  = as.integer(st$raw_n),
-                      PostQC_Cells      = as.integer(ncol(res$so_ann)),
-                      Median_Genes      = median(res$so_ann$nFeature_RNA, na.rm = TRUE),
-                      Median_UMIs       = median(res$so_ann$nCount_RNA, na.rm = TRUE),
-                      Median_Mt_Pct     = round(median(res$so_ann$percent.mt, na.rm = TRUE), 2),
+                      Organ              = organ_nm,
+                      GSE_ID             = gse_tag,
+                      Assay_Type         = assay_type,
+                      N_Donors           = as.integer(n_donors),
+                      Donor_Age_Range    = donor_age_note,
+                      QC_Mito_Rule       = qc_mito_rule,
+                      Raw_Cells_Loaded   = as.integer(st$raw_n),
+                      PostQC_Cells       = as.integer(ncol(res$so_ann)),
+                      Median_Genes       = median(res$so_ann$nFeature_RNA, na.rm = TRUE),
+                      Median_UMIs        = median(res$so_ann$nCount_RNA, na.rm = TRUE),
+                      Median_Mt_Pct      = round(median(res$so_ann$percent.mt, na.rm = TRUE), 2),
                       Annotated_Lineages = paste(sort(unique(ct_vec)), collapse = "; ")
                     ),
                     dot_df = Seurat::DotPlot(res$so_ann, features = intersect(gene_panel$Gene, rownames(res$so_ann)), group.by = "Cell_Type_Ann")$data |>
                       as_tibble() |>
                       mutate(
-                        Organ     = organ_nm,
-                        GSE_ID    = gse_tag,
-                        Cell_Type = as.character(id),
-                        Gene      = as.character(features.plot)
+                        avg.exp.scaled = ifelse(is.na(avg.exp.scaled) | is.nan(avg.exp.scaled), 0, avg.exp.scaled),
+                        Organ          = organ_nm,
+                        GSE_ID         = gse_tag,
+                        Cell_Type      = as.character(id),
+                        Gene           = as.character(features.plot)
                       ) |>
                       left_join(tibble(Cell_Type = ct_vec) |> count(Cell_Type, name = "N_Cells"), by = "Cell_Type"),
                     umap_df = tibble(
-                      Organ       = organ_nm,
-                      GSE_ID      = gse_tag,
+                      Organ        = organ_nm,
+                      GSE_ID       = gse_tag,
                       Cell_Barcode = colnames(res$so_ann),
-                      Cell_Type   = ct_vec,
-                      UMAP_1      = as.numeric(res$umap_m[, 1]),
-                      UMAP_2      = as.numeric(res$umap_m[, 2]),
-                      SLC6A6_Expr = if ("SLC6A6" %in% rownames(res$nmat)) as.numeric(res$nmat["SLC6A6", ]) else 0,
-                      AQP5_Expr   = if ("AQP5"   %in% rownames(res$nmat)) as.numeric(res$nmat["AQP5", ])   else 0,
-                      NFAT5_Expr  = if ("NFAT5"  %in% rownames(res$nmat)) as.numeric(res$nmat["NFAT5", ])  else 0
+                      Cell_Type    = ct_vec,
+                      UMAP_1       = as.numeric(res$umap_m[, 1]),
+                      UMAP_2       = as.numeric(res$umap_m[, 2]),
+                      SLC6A6_Expr  = if ("SLC6A6" %in% rownames(res$nmat)) as.numeric(res$nmat["SLC6A6", ]) else 0,
+                      AQP5_Expr    = if ("AQP5"   %in% rownames(res$nmat)) as.numeric(res$nmat["AQP5", ])   else 0,
+                      NFAT5_Expr   = if ("NFAT5"  %in% rownames(res$nmat)) as.numeric(res$nmat["NFAT5", ])  else 0
                     ) |>
-                      slice_sample(n = min(2500L, ncol(res$so_ann))),
+                      slice_sample(n = min(3000L, ncol(res$so_ann))),
                     coexp_df = tibble(
-                      Cell_Type = ct_vec,
+                      Cell_Type   = ct_vec,
                       SLC6A6_pos  = if ("SLC6A6"  %in% rownames(res$nmat)) as.numeric(res$nmat["SLC6A6", ])  > 0 else FALSE,
                       SLC6A13_pos = if ("SLC6A13" %in% rownames(res$nmat)) as.numeric(res$nmat["SLC6A13", ]) > 0 else FALSE,
                       CSAD_pos    = if ("CSAD"    %in% rownames(res$nmat)) as.numeric(res$nmat["CSAD", ])    > 0 else FALSE,
                       NFAT5_pos   = if ("NFAT5"   %in% rownames(res$nmat)) as.numeric(res$nmat["NFAT5", ])   > 0 else FALSE,
+                      AQP4_pos    = if ("AQP4"    %in% rownames(res$nmat)) as.numeric(res$nmat["AQP4", ])    > 0 else FALSE,
                       AQP5_pos    = if ("AQP5"    %in% rownames(res$nmat)) as.numeric(res$nmat["AQP5", ])    > 0 else FALSE,
-                      ATP2A2_pos  = if ("ATP2A2"  %in% rownames(res$nmat)) as.numeric(res$nmat["ATP2A2", ])  > 0 else FALSE
+                      SLC12A2_pos = if ("SLC12A2" %in% rownames(res$nmat)) as.numeric(res$nmat["SLC12A2", ]) > 0 else FALSE,
+                      ATP2A2_pos  = if ("ATP2A2"  %in% rownames(res$nmat)) as.numeric(res$nmat["ATP2A2", ])  > 0 else FALSE,
+                      RYR2_pos    = if ("RYR2"    %in% rownames(res$nmat)) as.numeric(res$nmat["RYR2", ])    > 0 else FALSE
                     ) |>
                       group_by(Cell_Type) |>
                       summarise(
-                        Organ                    = organ_nm,
-                        GSE_ID                   = gse_tag,
-                        N_Cells                  = n(),
-                        Pct_SLC6A6_Pos           = round(100 * mean(SLC6A6_pos), 2),
-                        Pct_SLC6A13_Pos          = round(100 * mean(SLC6A13_pos), 2),
-                        Pct_CSAD_Pos             = round(100 * mean(CSAD_pos), 2),
-                        Pct_NFAT5_Pos            = round(100 * mean(NFAT5_pos), 2),
-                        Pct_AQP5_Pos             = round(100 * mean(AQP5_pos), 2),
-                        Pct_ATP2A2_Pos           = round(100 * mean(ATP2A2_pos), 2),
-                        Pct_SLC6A6_and_AQP5      = round(100 * mean(SLC6A6_pos & AQP5_pos), 2),
-                        Pct_SLC6A6_and_NFAT5     = round(100 * mean(SLC6A6_pos & NFAT5_pos), 2),
-                        Pct_SLC6A6_AQP5_NFAT5    = round(100 * mean(SLC6A6_pos & AQP5_pos & NFAT5_pos), 2),
-                        Pct_SLC6A6_and_ATP2A2    = round(100 * mean(SLC6A6_pos & ATP2A2_pos), 2),
-                        .groups                  = "drop"
+                        Organ                 = organ_nm,
+                        GSE_ID                = gse_tag,
+                        N_Cells               = n(),
+                        Pct_SLC6A6_Pos        = round(100 * mean(SLC6A6_pos), 2),
+                        Pct_SLC6A13_Pos       = round(100 * mean(SLC6A13_pos), 2),
+                        Pct_CSAD_Pos          = round(100 * mean(CSAD_pos), 2),
+                        Pct_NFAT5_Pos         = round(100 * mean(NFAT5_pos), 2),
+                        Pct_AQP4_Pos          = round(100 * mean(AQP4_pos), 2),
+                        Pct_AQP5_Pos          = round(100 * mean(AQP5_pos), 2),
+                        Pct_SLC12A2_Pos       = round(100 * mean(SLC12A2_pos), 2),
+                        Pct_ATP2A2_Pos        = round(100 * mean(ATP2A2_pos), 2),
+                        Pct_RYR2_Pos          = round(100 * mean(RYR2_pos), 2),
+                        Pct_SLC6A6_and_AQP5   = round(100 * mean(SLC6A6_pos & AQP5_pos), 2),
+                        Pct_SLC6A6_and_NFAT5  = round(100 * mean(SLC6A6_pos & NFAT5_pos), 2),
+                        Pct_SLC6A6_AQP5_NFAT5 = round(100 * mean(SLC6A6_pos & AQP5_pos & NFAT5_pos), 2),
+                        Pct_SLC6A6_and_ATP2A2 = round(100 * mean(SLC6A6_pos & ATP2A2_pos), 2),
+                        .groups               = "drop"
                       )
                   )
                 ))()
@@ -675,56 +788,55 @@ process_seurat_organ <- function(counts_mat, organ_nm, gse_tag, n_donors, sig_li
     ))()
 )
 
-# 4A. ORGAN 1: Human Skeletal Muscle (GSE147457 adult-donor scRNA (GSM4431299/GSM4431300) + GSE143704 scRNA)
-# Adult-only selection: GSE147457 also contains embryonic/fetal/juvenile samples; keep strictly the two adult donors
-# GSM4431299 (Adt Yr34, AP20) and GSM4431300 (Adt Yr42, AP28)
-mus_cache_rds <- "00_raw_data/geo_scrna/cache_sc_muscle_adult.rds"
+# 4A. ORGAN 1: Young Healthy Adult Human Skeletal Muscle snRNA-seq (GSE167186, Perez et al. 2022, Aging)
+# Strictly retains the 6 Young Healthy Adult donors (ages 19-22 yr: HM5, HM8, HM10, HM13, HM21, HM22),
+# preserving multinucleated Type I (slow-twitch) and Type II (fast-twitch) adult human myonuclei!
+mus_cache_rds <- "00_raw_data/geo_scrna/cache_sc_muscle_sn_v4.rds"
+gse167186_young_cfg <- tibble(
+  GSM  = c("GSM5098741", "GSM5098744", "GSM5098746", "GSM5098749", "GSM5098751", "GSM5098752"),
+  Tag  = c("HM5", "HM8", "HM10", "HM13", "HM21", "HM22"),
+  URL  = sprintf("https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5098nnn/%s/suppl/%s_%s_filtered_feature_bc_matrix.h5", c("GSM5098741", "GSM5098744", "GSM5098746", "GSM5098749", "GSM5098751", "GSM5098752"), c("GSM5098741", "GSM5098744", "GSM5098746", "GSM5098749", "GSM5098751", "GSM5098752"), c("HM5", "HM8", "HM10", "HM13", "HM21", "HM22")),
+  Dest = file.path("00_raw_data/geo_scrna/muscle/gse167186", sprintf("%s_%s_filtered_feature_bc_matrix.h5", c("GSM5098741", "GSM5098744", "GSM5098746", "GSM5098749", "GSM5098751", "GSM5098752"), c("HM5", "HM8", "HM10", "HM13", "HM21", "HM22")))
+)
+
 sc_muscle <- if (file.exists(mus_cache_rds)) readRDS(mus_cache_rds) else local(
   expr = list(
-    d0  = dir.create("00_raw_data/geo_scrna/muscle", showWarnings = FALSE, recursive = TRUE),
-    d1  = dir.create("00_raw_data/geo_scrna/muscle/gse147457", showWarnings = FALSE, recursive = TRUE),
-    dla = download_file_robust("https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4431nnn/GSM4431299/suppl/GSM4431299_AP20.collapsed.HUMAN.dge.filtered.tsv.gz", "00_raw_data/geo_scrna/muscle/gse147457/GSM4431299_AP20.collapsed.HUMAN.dge.filtered.tsv.gz", 1e5),
-    dlb = download_file_robust("https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4431nnn/GSM4431300/suppl/GSM4431300_AP28.collapsed.HUMAN.dge.filtered.tsv.gz", "00_raw_data/geo_scrna/muscle/gse147457/GSM4431300_AP28.collapsed.HUMAN.dge.filtered.tsv.gz", 1e5),
-    dl2 = download_file_robust("https://ftp.ncbi.nlm.nih.gov/geo/series/GSE143nnn/GSE143704/suppl/GSE143704_DeMicheli_HumanMuscleAtlas_rawdata.txt.gz", "00_raw_data/geo_scrna/muscle/GSE143704_rawdata.txt.gz", 2e7),
-    ut  = 0L
+    d0 = dir.create("00_raw_data/geo_scrna/muscle/gse167186", showWarnings = FALSE, recursive = TRUE),
+    dl = Map(function(u, p) download_file_robust(u, p, 1e6), gse167186_young_cfg$URL, gse167186_young_cfg$Dest)
   ) |>
     (function(prep) local(
-      expr = list(ok = force(prep), fn = function(fpath) fread(fpath) |>
-        as.data.frame() |>
-        (function(df) df[!is.na(df[[1]]) & as.character(df[[1]]) != "" & !duplicated(as.character(df[[1]])), , drop = FALSE])() |>
-        (function(df) tibble::column_to_rownames(df, var = colnames(df)[1]))() |>
-        as.matrix() |>
-        Matrix::Matrix(sparse = TRUE))$fn
-    ))() |>
-    (function(rd_fn) local(
       expr = list(
-        m143 = rd_fn("00_raw_data/geo_scrna/muscle/GSE143704_rawdata.txt.gz"),
-        sn_f = sort(list.files("00_raw_data/geo_scrna/muscle/gse147457", pattern = "^(GSM4431299|GSM4431300)_.*HUMAN\\.dge\\.filtered\\.tsv\\.gz$", full.names = TRUE))
+        ok   = force(prep),
+        mats = lapply(gse167186_young_cfg$Dest, function(p) local(
+          expr = Seurat::Read10X_h5(p) |>
+            (function(m) if (is.list(m)) m[[1]] else m)() |>
+            (function(m) if (ncol(m) > 2000L) m[, sort(sample.int(ncol(m), 2000L))] else m)()
+        ))
       ) |>
-        (function(mm) list(
-          sn_f = mm$sn_f,
-          cmat = align_sparse_union(c(lapply(mm$sn_f, rd_fn), list(if (ncol(mm$m143) > 4500) mm$m143[, sort(sample.int(ncol(mm$m143), 4500))] else mm$m143)))
-        ))() |>
-        (function(ub) local(
-          expr = list(
-            sd  = set.seed(42),
-            res = process_seurat_organ(ub$cmat, "Skeletal_Muscle", "GSE147457;GSE143704", length(ub$sn_f) + 3L, list(
-              "Type I Myofiber"          = c("MYH7", "TNNT1", "TPM3", "ATP2A2"),
-              "Type II Myofiber"         = c("MYH2", "MYH1", "ACTN3", "TNNT3", "ATP2A1"),
-              "MuSC / Satellite"         = c("PAX7", "MYF5", "CHODL"),
-              "FAP / Fibroblast"         = c("PDGFRA", "DCN", "COL1A1", "LUM"),
-              "Vascular Endothelial"     = c("PECAM1", "VWF", "CLDN5"),
-              "Pericyte / Smooth Muscle" = c("RGS5", "ACTA2", "MYH11"),
-              "Myeloid / Immune"         = c("PTPRC", "C1QA", "CD163", "IL7R")
-            ), 8500L)
-          ) |> (function(o) list(sv = saveRDS(o$res, mus_cache_rds), out = o$res)$out)()
-        ))()
+        (function(x) list(
+          sd  = set.seed(42),
+          res = process_seurat_organ(
+            align_sparse_union(x$mats),
+            "Skeletal_Muscle", "GSE167186", "snRNA-seq (10x)", 6L,
+            "19-22 yr (6 Young Healthy Adults)", "snRNA-seq: nFeature >= 300 & percent.mt < 5%",
+            list(
+              "Type I Myonuclei (Slow)"  = c("MYH7", "TNNT1", "TPM3", "MYH7B", "ATP2A2"),
+              "Type II Myonuclei (Fast)" = c("MYH2", "MYH1", "TNNT3", "ACTN3", "ATP2A1", "MYLK2"),
+              "MuSC / Satellite"         = c("PAX7", "MYF5", "CHODL", "CALCR"),
+              "FAP / Fibroblast"         = c("PDGFRA", "DCN", "COL1A1", "LUM", "NEGR1"),
+              "Vascular Endothelial"     = c("PECAM1", "VWF", "FLT1", "CLDN5"),
+              "Pericyte / Smooth Muscle" = c("RGS5", "ACTA2", "MYH11", "NOTCH3"),
+              "Myeloid / Immune"         = c("PTPRC", "C1QA", "CD163", "MRC1", "IL7R")
+            ),
+            max_cells_cap = 10000L, max_mt_pct = 5, cm_mt_aware = FALSE, res_cl = 0.45
+          )
+        ) |> (function(o) list(sv = saveRDS(o$res, mus_cache_rds), out = o$res)$out)())()
     ))()
 )
 invisible(gc())
 
 # 4B. ORGAN 2: Human Eccrine Sweat Gland & Skin (GSE221927 isolated eccrine 10x .h5 + GSE130973 skin 10x)
-skin_cache_rds <- "00_raw_data/geo_scrna/cache_sc_skin.rds"
+skin_cache_rds <- "00_raw_data/geo_scrna/cache_sc_skin_v4.rds"
 sc_skin <- if (file.exists(skin_cache_rds)) readRDS(skin_cache_rds) else local(
   expr = list(
     d1  = dir.create("00_raw_data/geo_scrna/skin_eccrine/gse221927", showWarnings = FALSE, recursive = TRUE),
@@ -757,23 +869,28 @@ sc_skin <- if (file.exists(skin_cache_rds)) readRDS(skin_cache_rds) else local(
             ))() |>
             (function(ub) list(
               sd  = set.seed(42),
-              res = process_seurat_organ(ub$cmat, "Skin_Eccrine_Gland", "GSE221927;GSE130973", ub$n_h5 + 5L, list(
-                "Eccrine Secretory Clear/Dark" = c("AQP5", "DCD", "MUCL1", "CA2", "PIP", "KRT7"),
-                "Eccrine Ductal"               = c("KRT19", "KRT77", "CEACAM6", "S100P", "ATP1A1"),
-                "Eccrine Myoepithelial"        = c("ACTA2", "MYH11", "TAGLN", "CNN1"),
-                "Epidermal Keratinocyte"       = c("KRT1", "KRT10", "KRT5", "KRT14", "DSP"),
-                "Dermal Fibroblast"            = c("COL1A1", "COL1A2", "DCN", "LUM"),
-                "Cutaneous Endothelial"        = c("PECAM1", "VWF", "ACKR1", "CLDN5"),
-                "Cutaneous Immune"             = c("PTPRC", "CD3D", "LYZ", "HLA-DRA")
-              ), 9000L)
+              res = process_seurat_organ(
+                ub$cmat, "Skin_Eccrine_Gland", "GSE221927;GSE130973", "scRNA-seq (10x)", ub$n_h5 + 5L,
+                "GSE221927: 68-83 yr (aged eccrine); GSE130973: 25-70 yr", "scRNA-seq: nFeature >= 300 & percent.mt < 15%",
+                list(
+                  "Eccrine Secretory Clear/Dark" = c("AQP5", "DCD", "MUCL1", "CA2", "PIP", "KRT7"),
+                  "Eccrine Ductal"               = c("KRT19", "KRT77", "CEACAM6", "S100P", "ATP1A1"),
+                  "Eccrine Myoepithelial"        = c("ACTA2", "MYH11", "TAGLN", "CNN1"),
+                  "Epidermal Keratinocyte"       = c("KRT1", "KRT10", "KRT5", "KRT14", "DSP"),
+                  "Dermal Fibroblast"            = c("COL1A1", "COL1A2", "DCN", "LUM"),
+                  "Cutaneous Endothelial"        = c("PECAM1", "VWF", "ACKR1", "CLDN5"),
+                  "Cutaneous Immune"             = c("PTPRC", "CD3D", "LYZ", "HLA-DRA")
+                ),
+                max_cells_cap = 9000L, max_mt_pct = 15, cm_mt_aware = FALSE, res_cl = 0.5
+              )
             ) |> (function(o) list(sv = saveRDS(o$res, skin_cache_rds), out = o$res)$out)())()
         ))()
     ))()
 )
 invisible(gc())
 
-# 4C. ORGAN 3: Adult Human Kidney (GSE131882 healthy control adult human kidney snRNA-seq; sequential low-RAM loader)
-kid_cache_rds <- "00_raw_data/geo_scrna/cache_sc_kidney.rds"
+# 4C. ORGAN 3: Adult Human Kidney snRNA-seq (GSE131882 healthy control adult human kidney snRNA-seq)
+kid_cache_rds <- "00_raw_data/geo_scrna/cache_sc_kidney_v4.rds"
 read_zumis_kidney_slim <- function(rds_gz_path, max_nuclei = 4200L) local(
   expr = sub("\\.gz$", "", rds_gz_path) |>
     (function(inner_rds) local(
@@ -808,85 +925,41 @@ sc_kidney <- if (file.exists(kid_cache_rds)) readRDS(kid_cache_rds) else local(
     (function(kmat) local(
       expr = list(
         sd  = set.seed(42),
-        res = process_seurat_organ(kmat, "Kidney", "GSE131882", 2L, list(
-          "Proximal Tubule (PT)"       = c("LRP2", "CUBN", "SLC34A1", "ALDOB"),
-          "Loop of Henle / TAL"        = c("UMOD", "SLC12A1", "CLDN16"),
-          "Distal Convoluted Tubule"   = c("SLC12A3", "TRPM6", "CALB1"),
-          "Collecting Duct (PC/IC)"    = c("AQP2", "SCNN1G", "ATP6V1B1", "SLC4A1"),
-          "Podocyte / Glomerular"      = c("NPHS1", "NPHS2", "PODXL"),
-          "Renal Endothelial / Stroma" = c("PECAM1", "EMCN", "KDR", "PDGFRB")
-        ), 8000L)
+        res = process_seurat_organ(
+          kmat, "Kidney", "GSE131882", "snRNA-seq (10x)", 2L,
+          "Adult healthy control cortex (Wilson et al., 2019)", "snRNA-seq: nFeature >= 300 & percent.mt < 5%",
+          list(
+            "Proximal Tubule (PT)"       = c("LRP2", "CUBN", "SLC34A1", "ALDOB"),
+            "Loop of Henle / TAL"        = c("UMOD", "SLC12A1", "CLDN16"),
+            "Distal Convoluted Tubule"   = c("SLC12A3", "TRPM6", "CALB1"),
+            "Collecting Duct (PC/IC)"    = c("AQP2", "SCNN1G", "ATP6V1B1", "SLC4A1"),
+            "Podocyte / Glomerular"      = c("NPHS1", "NPHS2", "PODXL"),
+            "Renal Endothelial / Stroma" = c("PECAM1", "EMCN", "KDR", "PDGFRB")
+          ),
+          max_cells_cap = 8000L, max_mt_pct = 5, cm_mt_aware = FALSE, res_cl = 0.5
+        )
       ) |> (function(o) list(sv = saveRDS(o$res, kid_cache_rds), out = o$res)$out)()
     ))()
 )
 invisible(gc())
 
-# 4D. ORGAN 4: Normal Adult Human Heart / Myocardium (GSE109816; low-RAM streaming sparse MatrixMarket conversion)
-hrt_cache_rds <- "00_raw_data/geo_scrna/cache_sc_heart.rds"
-py_mtx_bin    <- if (nzchar(Sys.which("python3"))) Sys.which("python3") else Sys.which("python")
+# 4D. ORGAN 4: Normal Adult Human Heart / Myocardium (GSE109816; Wang et al. 2020 Nat Cell Biol)
+# Loads ALL 9,994 normal heart cells and applies Wang et al. 2020 lineage-aware QC:
+# percent.mt < 72% for TNNT2/MYH7/ACTN2/RYR2+ Cardiomyocytes vs. < 20% for non-myocytes!
+hrt_cache_rds <- "00_raw_data/geo_scrna/cache_sc_heart_v4.rds"
+py_mtx_bin    <- if (file.exists("C:/Users/123/Desktop/python/python.exe")) "C:/Users/123/Desktop/python/python.exe" else if (nzchar(Sys.which("python3")) && !grepl("WindowsApps", Sys.which("python3"), ignore.case = TRUE)) Sys.which("python3") else Sys.which("python")
 sc_heart <- if (file.exists(hrt_cache_rds)) readRDS(hrt_cache_rds) else local(
   expr = list(
-    d0  = dir.create("00_raw_data/geo_scrna/heart/mtx_conv", showWarnings = FALSE, recursive = TRUE),
+    d0  = dir.create("00_raw_data/geo_scrna/heart/mtx_conv_full", showWarnings = FALSE, recursive = TRUE),
     dl1 = download_file_robust("https://ftp.ncbi.nlm.nih.gov/geo/series/GSE109nnn/GSE109816/suppl/GSE109816_normal_heart_umi_matrix.csv.gz", "00_raw_data/geo_scrna/heart/GSE109816_normal_heart_umi_matrix.csv.gz", 2e7),
-    wpy = if (!file.exists("scripts/helper_csv_to_mtx.py")) writeBin(jsonlite::base64_dec(paste0(
-        "IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwojIC0qLSBjb2Rpbmc6IHV0Zi04IC0qLQoiIiIKTG93LW1l",
-        "bW9yeSAoPDQwIE1CIFJBTSkgc3RyZWFtaW5nIGNvbnZlcnRlciBmcm9tIGRlbnNlIGd6aXBwZWQg",
-        "Q1NWL1RTViBVTUkgbWF0cml4CihnZW5lcyB4IGNlbGxzKSB0byBNYXRyaXhNYXJrZXQgKC5tdHgp",
-        "ICsgZ2VuZXMudHh0ICsgYmFyY29kZXMudHh0IGZvciBTZXVyYXQuCiIiIgoKaW1wb3J0IGFyZ3Bh",
-        "cnNlCmltcG9ydCBnemlwCmltcG9ydCBvcwoKCmRlZiBtYWluKCk6CiAgICBhcCA9IGFyZ3BhcnNl",
-        "LkFyZ3VtZW50UGFyc2VyKCkKICAgIGFwLmFkZF9hcmd1bWVudCgiLS1pbnB1dCIsIHJlcXVpcmVk",
-        "PVRydWUpCiAgICBhcC5hZGRfYXJndW1lbnQoIi0tb3V0ZGlyIiwgcmVxdWlyZWQ9VHJ1ZSkKICAg",
-        "IGFwLmFkZF9hcmd1bWVudCgiLS1tYXgtY2VsbHMiLCB0eXBlPWludCwgZGVmYXVsdD04NTAwKQog",
-        "ICAgYXJncyA9IGFwLnBhcnNlX2FyZ3MoKQoKICAgIG9zLm1ha2VkaXJzKGFyZ3Mub3V0ZGlyLCBl",
-        "eGlzdF9vaz1UcnVlKQogICAgbXR4X2JvZHkgPSBvcy5wYXRoLmpvaW4oYXJncy5vdXRkaXIsICJ0",
-        "cmlwbGV0cy50bXAiKQogICAgbXR4X291dCA9IG9zLnBhdGguam9pbihhcmdzLm91dGRpciwgIm1h",
-        "dHJpeC5tdHgiKQogICAgZ2VuZXNfb3V0ID0gb3MucGF0aC5qb2luKGFyZ3Mub3V0ZGlyLCAiZ2Vu",
-        "ZXMudHh0IikKICAgIGJhcnNfb3V0ID0gb3MucGF0aC5qb2luKGFyZ3Mub3V0ZGlyLCAiYmFyY29k",
-        "ZXMudHh0IikKCiAgICBpZiBvcy5wYXRoLmV4aXN0cyhtdHhfb3V0KSBhbmQgb3MucGF0aC5nZXRz",
-        "aXplKG10eF9vdXQpID4gMTAwMDoKICAgICAgICByZXR1cm4KCiAgICBzZWVuX2dlbmVzID0gc2V0",
-        "KCkKICAgIGdlbmVzID0gW10KICAgIG5ueiA9IDAKCiAgICB3aXRoIGd6aXAub3BlbihhcmdzLmlu",
-        "cHV0LCAicnQiLCBlbmNvZGluZz0idXRmLTgiLCBlcnJvcnM9InJlcGxhY2UiKSBhcyBmaW4sIG9w",
-        "ZW4obXR4X2JvZHksICJ3IiwgZW5jb2Rpbmc9InV0Zi04IikgYXMgZmJvZHk6CiAgICAgICAgaGRy",
-        "ID0gZmluLnJlYWRsaW5lKCkucnN0cmlwKCJcclxuIikKICAgICAgICBzZXAgPSAiLCIgaWYgaGRy",
-        "LmNvdW50KCIsIikgPiBoZHIuY291bnQoIlx0IikgZWxzZSAiXHQiCiAgICAgICAgcGFydHMgPSBb",
-        "cC5zdHJpcCgnIicpIGZvciBwIGluIGhkci5zcGxpdChzZXApXQogICAgICAgIGJhcmNvZGVzID0g",
-        "cGFydHNbMSA6IDEgKyBhcmdzLm1heF9jZWxsc10KICAgICAgICBuY29scyA9IGxlbihiYXJjb2Rl",
-        "cykKCiAgICAgICAgZm9yIGxpbmUgaW4gZmluOgogICAgICAgICAgICBhcnIgPSBsaW5lLnJzdHJp",
-        "cCgiXHJcbiIpLnNwbGl0KHNlcCkKICAgICAgICAgICAgaWYgbGVuKGFycikgPCAyOgogICAgICAg",
-        "ICAgICAgICAgY29udGludWUKICAgICAgICAgICAgZyA9IGFyclswXS5zdHJpcCgnIicpLnN0cmlw",
-        "KCkKICAgICAgICAgICAgaWYgbm90IGcgb3IgZyBpbiBzZWVuX2dlbmVzOgogICAgICAgICAgICAg",
-        "ICAgY29udGludWUKICAgICAgICAgICAgc2Vlbl9nZW5lcy5hZGQoZykKICAgICAgICAgICAgZ2Vu",
-        "ZXMuYXBwZW5kKGcpCiAgICAgICAgICAgIHJfaWR4ID0gbGVuKGdlbmVzKQogICAgICAgICAgICBs",
-        "aW0gPSBtaW4obGVuKGFycikgLSAxLCBuY29scykKICAgICAgICAgICAgZm9yIGNfaWR4IGluIHJh",
-        "bmdlKDEsIGxpbSArIDEpOgogICAgICAgICAgICAgICAgdiA9IGFycltjX2lkeF0KICAgICAgICAg",
-        "ICAgICAgIGlmIHYgYW5kIHYgIT0gIjAiIGFuZCB2ICE9ICIwLjAiOgogICAgICAgICAgICAgICAg",
-        "ICAgIHRyeToKICAgICAgICAgICAgICAgICAgICAgICAgaXYgPSBpbnQoZmxvYXQodikpCiAgICAg",
-        "ICAgICAgICAgICAgICAgZXhjZXB0IFZhbHVlRXJyb3I6CiAgICAgICAgICAgICAgICAgICAgICAg",
-        "IGNvbnRpbnVlCiAgICAgICAgICAgICAgICAgICAgaWYgaXYgIT0gMDoKICAgICAgICAgICAgICAg",
-        "ICAgICAgICAgZmJvZHkud3JpdGUoZiJ7cl9pZHh9IHtjX2lkeH0ge2l2fVxuIikKICAgICAgICAg",
-        "ICAgICAgICAgICAgICAgbm56ICs9IDEKCiAgICB3aXRoIG9wZW4oZ2VuZXNfb3V0LCAidyIsIGVu",
-        "Y29kaW5nPSJ1dGYtOCIpIGFzIGZnOgogICAgICAgIGZnLndyaXRlKCJcbiIuam9pbihnZW5lcykg",
-        "KyAiXG4iKQogICAgd2l0aCBvcGVuKGJhcnNfb3V0LCAidyIsIGVuY29kaW5nPSJ1dGYtOCIpIGFz",
-        "IGZiOgogICAgICAgIGZiLndyaXRlKCJcbiIuam9pbihiYXJjb2RlcykgKyAiXG4iKQoKICAgIHdp",
-        "dGggb3BlbihtdHhfb3V0LCAidyIsIGVuY29kaW5nPSJ1dGYtOCIpIGFzIGZtLCBvcGVuKG10eF9i",
-        "b2R5LCAiciIsIGVuY29kaW5nPSJ1dGYtOCIpIGFzIGZib2R5OgogICAgICAgIGZtLndyaXRlKCIl",
-        "JU1hdHJpeE1hcmtldCBtYXRyaXggY29vcmRpbmF0ZSBpbnRlZ2VyIGdlbmVyYWxcbiIpCiAgICAg",
-        "ICAgZm0ud3JpdGUoZiJ7bGVuKGdlbmVzKX0ge2xlbihiYXJjb2Rlcyl9IHtubnp9XG4iKQogICAg",
-        "ICAgIHdoaWxlIFRydWU6CiAgICAgICAgICAgIGNodW5rID0gZmJvZHkucmVhZCgxMDI0ICogMTAy",
-        "NCkKICAgICAgICAgICAgaWYgbm90IGNodW5rOgogICAgICAgICAgICAgICAgYnJlYWsKICAgICAg",
-        "ICAgICAgZm0ud3JpdGUoY2h1bmspCgogICAgb3MucmVtb3ZlKG10eF9ib2R5KQogICAgcHJpbnQo",
-        "ZiJbaGVscGVyX2Nzdl90b19tdHhdIENvbnZlcnRlZCB7bGVuKGdlbmVzKX0gZ2VuZXMgeCB7bGVu",
-        "KGJhcmNvZGVzKX0gY2VsbHMgKHtubnp9IG5vbnplcm9zKSIpCgoKaWYgX19uYW1lX18gPT0gIl9f",
-        "bWFpbl9fIjoKICAgIG1haW4oKQo="
-      )), "scripts/helper_csv_to_mtx.py") else NULL,
-    py1 = if (!file.exists("00_raw_data/geo_scrna/heart/mtx_conv/matrix.mtx")) system2(py_mtx_bin, c("scripts/helper_csv_to_mtx.py", "--input", "00_raw_data/geo_scrna/heart/GSE109816_normal_heart_umi_matrix.csv.gz", "--outdir", "00_raw_data/geo_scrna/heart/mtx_conv", "--max-cells", "8500")) else 0L
+    py1 = if (!file.exists("00_raw_data/geo_scrna/heart/mtx_conv_full/matrix.mtx")) system2(py_mtx_bin, c("scripts/helper_csv_to_mtx.py", "--input", "00_raw_data/geo_scrna/heart/GSE109816_normal_heart_umi_matrix.csv.gz", "--outdir", "00_raw_data/geo_scrna/heart/mtx_conv_full", "--max-cells", "12000")) else 0L
   ) |>
     (function(prep) local(
       expr = list(
         ok = force(prep),
-        m = as(Matrix::readMM("00_raw_data/geo_scrna/heart/mtx_conv/matrix.mtx"), "CsparseMatrix"),
-        g = readLines("00_raw_data/geo_scrna/heart/mtx_conv/genes.txt", warn = FALSE),
-        b = readLines("00_raw_data/geo_scrna/heart/mtx_conv/barcodes.txt", warn = FALSE)
+        m  = as(Matrix::readMM("00_raw_data/geo_scrna/heart/mtx_conv_full/matrix.mtx"), "CsparseMatrix"),
+        g  = readLines("00_raw_data/geo_scrna/heart/mtx_conv_full/genes.txt", warn = FALSE),
+        b  = readLines("00_raw_data/geo_scrna/heart/mtx_conv_full/barcodes.txt", warn = FALSE)
       ) |>
         (function(x) Matrix::summary(x$m) |>
           (function(sm) Matrix::sparseMatrix(i = sm$i, j = sm$j, x = sm$x, dims = c(length(x$g), length(x$b)), dimnames = list(x$g, x$b)))())()
@@ -894,37 +967,44 @@ sc_heart <- if (file.exists(hrt_cache_rds)) readRDS(hrt_cache_rds) else local(
     (function(hmat) local(
       expr = list(
         sd  = set.seed(42),
-        res = process_seurat_organ(hmat, "Heart_Myocardium", "GSE109816", 14L, list(
-          "Cardiomyocyte"             = c("TNNT2", "ACTN2", "RYR2", "MYH7", "MYL2"),
-          "Cardiac Endothelial"       = c("PECAM1", "VWF", "CLDN5"),
-          "Cardiac Fibroblast"        = c("DCN", "LUM", "COL1A1", "PDGFRA"),
-          "Mural / Smooth Muscle"     = c("ACTA2", "RGS5", "TAGLN", "MYH11"),
-          "Cardiac Macrophage/Immune" = c("C1QA", "CD163", "PTPRC", "CD74")
-        ), 8500L)
+        res = process_seurat_organ(
+          hmat, "Heart_Myocardium", "GSE109816", "scRNA-seq (ICELL8)", 12L,
+          "21-52 yr (12 Healthy Adult LV/LA Donors; Wang et al., 2020)", "Lineage-aware: CM mt < 72% & non-CM mt < 20% (Wang et al., 2020)",
+          list(
+            "Cardiomyocyte"             = c("TNNT2", "ACTN2", "RYR2", "MYH7", "MYL2", "TTN"),
+            "Cardiac Endothelial"       = c("PECAM1", "VWF", "CLDN5", "CDH5"),
+            "Cardiac Fibroblast"        = c("DCN", "LUM", "COL1A1", "PDGFRA"),
+            "Mural / Smooth Muscle"     = c("ACTA2", "RGS5", "TAGLN", "MYH11"),
+            "Cardiac Macrophage/Immune" = c("C1QA", "CD163", "PTPRC", "CD74")
+          ),
+          max_cells_cap = 12000L, max_mt_pct = 20, cm_mt_aware = TRUE, res_cl = 0.5
+        )
       ) |> (function(o) list(sv = saveRDS(o$res, hrt_cache_rds), out = o$res)$out)()
     ))()
 )
 invisible(gc())
 
-# Export all 4 genuine multi-organ single-cell outputs
+# Export all 4 genuine multi-organ single-cell/single-nucleus outputs
 sc_all <- list(sc_muscle, sc_skin, sc_kidney, sc_heart)
 fwrite(bind_rows(lapply(sc_all, `[[`, "qc_row")),   "02_results_tables/Table_scRNA_QC_CellCounts.csv")
 fwrite(bind_rows(lapply(sc_all, `[[`, "dot_df")),   "01_clean_data/scrna_celltype_dotplot_data.csv")
 fwrite(bind_rows(lapply(sc_all, `[[`, "umap_df")),  "01_clean_data/scrna_umap_coordinates.csv")
 fwrite(bind_rows(lapply(sc_all, `[[`, "coexp_df")), "02_results_tables/scRNA_Coexpression_Quantification.csv")
 
-message("[02_geo_paired_scrna_extract v3] Completed 6-cohort paired bulk extraction (N = ", nrow(meta_all), " samples) and 4-organ Seurat v5 scRNA/snRNA atlas.")
+message("[02_geo_paired_scrna_extract v4] Completed 6-cohort paired bulk extraction (N = ", nrow(meta_all), " samples) and 4-organ Seurat v5 snRNA/scRNA atlas (including authentic adult Type I/II myonuclei & cardiomyocytes).")
 
 report_stage_outputs("Stage_02_GEO_Paired_scRNA")
-sync_results_to_drive("Stage_02")
+
 
 # ==============================================================================
-# Script: 03_lmm_gsva_network.R (v3 Peer-Review Audited)
-# Purpose: Stage 2 - Two-Stage Within-Cohort Paired limma + Random-Effects
-#          Meta-Analysis (metafor::rma; no cross-platform ComBat merging),
-#          mathematically sign-consistent paired Hedges' g_z, within-cohort
-#          ssGSEA meta-analysis, rmcorr repeated-measures co-expression on
-#          expressed muscle genes (TPM >= 1), and meta-Z GO_BP + Reactome GSEA
+# Script: 03_lmm_gsva_network.R (v4 Forensic-Audit Rebuilt)
+# Purpose: Stage 2 - Rigorous Two-Stage Within-Cohort Paired limma + Random-
+#          Effects Meta-Analysis (metafor::rma; exact limma moderated-t p-values
+#          and t-CIs preserved when K=1, eliminating Z-test inflation),
+#          strictly tissue-expressed ssGSEA modules (GTEx TPM >= 1.0, exact
+#          paired t-test when K=1, zero unexpressed cardiac noise in muscle),
+#          within-cohort z-standardized & platform-stratified rmcorr, and
+#          leading-edge-deduplicated dual-database (GO_BP + Reactome) meta-Z GSEA
 # Style: Flat linear execution (ZERO curly braces)
 # ==============================================================================
 
@@ -955,6 +1035,10 @@ cohort_bundle <- readRDS("01_clean_data/geo_cohort_matrices_list.rds")
 paired_long   <- fread("01_clean_data/geo_paired_target_long.csv")
 gene_panel    <- fread("01_clean_data/locked_21gene_panel.csv")
 skm_expr_tbl  <- fread("01_clean_data/skm_expressed_genes_gt1tpm.csv")
+wbc_expr_tbl  <- fread("01_clean_data/wbc_expressed_genes_gt1tpm.csv")
+
+# Remove deprecated v2/v3 misnomer filename if still on disk
+if (file.exists("02_results_tables/Table2_GEO_Paired_LMM_TargetGenes.csv")) unlink("02_results_tables/Table2_GEO_Paired_LMM_TargetGenes.csv")
 
 # ==============================================================================
 # 1. STAGE A: WITHIN-COHORT EXACT 1:1 PAIRED LIMMA & PAIRED HEDGES' g_z
@@ -987,10 +1071,12 @@ run_within_cohort_contrast <- function(cobj, cdef) local(
                       Contrast   = pairs_df$Contrast[1],
                       N_Pairs    = m$n_pairs,
                       N_Samples  = 2L * m$n_pairs,
+                      df_total   = as.numeric(fit$df.total),
                       Log2FC     = as.numeric(fit$coefficients[, kcol]),
                       SE_Mod     = as.numeric(sqrt(fit$s2.post) * fit$stdev.unscaled[, kcol]),
                       t_Mod      = as.numeric(fit$t[, kcol]),
                       P_Limma    = as.numeric(fit$p.value[, kcol]),
+                      Mean_Expr  = as.numeric(rowMeans(st$comb_mat, na.rm = TRUE)),
                       Mean_Diff  = as.numeric(rowMeans(st$diff_mat, na.rm = TRUE)),
                       SD_Diff    = as.numeric(apply(st$diff_mat, 1, sd, na.rm = TRUE))
                     ) |>
@@ -1022,46 +1108,64 @@ within_cohort_targets <- bind_rows(lapply(all_contrast_runs, `[[`, "target")) |>
 fwrite(within_cohort_targets, "02_results_tables/GEO_WithinCohort_Paired_Stats.csv")
 
 # ==============================================================================
-# 2. STAGE B: RANDOM-EFFECTS META-ANALYSIS ACROSS COHORTS (metafor::rma)
+# 2. STAGE B: TWO-STAGE RANDOM-EFFECTS META-ANALYSIS (K >= 2) &
+#    EXACT LIMMA MODERATED-t INFERENCE (K = 1, ZERO Z-TEST INFLATION!)
 # ==============================================================================
-fit_rma_safe <- function(yi_vec, sei_vec) if (length(yi_vec) == 1) list(
-  b      = yi_vec[1],
-  se     = sei_vec[1],
-  ci.lb  = yi_vec[1] - 1.96 * sei_vec[1],
-  ci.ub  = yi_vec[1] + 1.96 * sei_vec[1],
-  zval   = yi_vec[1] / sei_vec[1],
-  pval   = 2 * pnorm(-abs(yi_vec[1] / sei_vec[1])),
-  I2     = 0,
-  QEp    = NA_real_
+fit_lfc_pool_exact <- function(sub_df) if (nrow(sub_df) == 1) local(
+  expr = qt(0.975, df = pmax(1, sub_df$df_total[1])) |>
+    (function(tcrit) list(
+      b     = sub_df$Log2FC[1],
+      se    = sub_df$SE_Mod[1],
+      ci.lb = sub_df$Log2FC[1] - tcrit * sub_df$SE_Mod[1],
+      ci.ub = sub_df$Log2FC[1] + tcrit * sub_df$SE_Mod[1],
+      zval  = sub_df$t_Mod[1],
+      pval  = sub_df$P_Limma[1],
+      I2    = 0,
+      QEp   = NA_real_,
+      model = "Exact_limma_Moderated_t"
+    ))()
 ) else tryCatch(
-  suppressWarnings(metafor::rma.uni(yi = yi_vec, sei = sei_vec, method = "REML")),
-  error = function(e) suppressWarnings(metafor::rma.uni(yi = yi_vec, sei = sei_vec, method = "DL"))
+  suppressWarnings(metafor::rma.uni(yi = sub_df$Log2FC, sei = sub_df$SE_Mod, method = "REML")) |>
+    (function(m) list(b = as.numeric(m$b[1]), se = as.numeric(m$se[1]), ci.lb = as.numeric(m$ci.lb[1]), ci.ub = as.numeric(m$ci.ub[1]), zval = as.numeric(m$zval[1]), pval = as.numeric(m$pval[1]), I2 = as.numeric(m$I2[1]), QEp = as.numeric(m$QEp[1]), model = "REML_RandomEffects_Meta"))(),
+  error = function(e) suppressWarnings(metafor::rma.uni(yi = sub_df$Log2FC, sei = sub_df$SE_Mod, method = "DL")) |>
+    (function(m) list(b = as.numeric(m$b[1]), se = as.numeric(m$se[1]), ci.lb = as.numeric(m$ci.lb[1]), ci.ub = as.numeric(m$ci.ub[1]), zval = as.numeric(m$zval[1]), pval = as.numeric(m$pval[1]), I2 = as.numeric(m$I2[1]), QEp = as.numeric(m$QEp[1]), model = "DL_RandomEffects_Meta"))()
+)
+
+fit_g_pool_exact <- function(sub_df) if (nrow(sub_df) == 1) local(
+  expr = list(se_g = sqrt(sub_df$Var_Hedges_g[1]), tcrit = qt(0.975, df = pmax(1, sub_df$N_Pairs[1] - 1))) |>
+    (function(st) list(b = sub_df$Hedges_g[1], ci.lb = sub_df$Hedges_g[1] - st$tcrit * st$se_g, ci.ub = sub_df$Hedges_g[1] + st$tcrit * st$se_g))()
+) else tryCatch(
+  suppressWarnings(metafor::rma.uni(yi = sub_df$Hedges_g, sei = sqrt(sub_df$Var_Hedges_g), method = "REML")) |>
+    (function(m) list(b = as.numeric(m$b[1]), ci.lb = as.numeric(m$ci.lb[1]), ci.ub = as.numeric(m$ci.ub[1])))(),
+  error = function(e) suppressWarnings(metafor::rma.uni(yi = sub_df$Hedges_g, sei = sqrt(sub_df$Var_Hedges_g), method = "DL")) |>
+    (function(m) list(b = as.numeric(m$b[1]), ci.lb = as.numeric(m$ci.lb[1]), ci.ub = as.numeric(m$ci.ub[1])))()
 )
 
 pool_one_meta_row <- function(sub_df) local(
   expr = list(
-    m_lfc = fit_rma_safe(sub_df$Log2FC, sub_df$SE_Mod),
-    m_g   = fit_rma_safe(sub_df$Hedges_g, sqrt(sub_df$Var_Hedges_g))
+    m_lfc = fit_lfc_pool_exact(sub_df),
+    m_g   = fit_g_pool_exact(sub_df)
   ) |>
     (function(res) tibble(
-      Tissue        = sub_df$Tissue[1],
-      Contrast      = sub_df$Contrast[1],
-      Gene          = sub_df$Gene[1],
-      K_Cohorts     = nrow(sub_df),
-      Cohorts_List  = paste(sub_df$GSE_ID, collapse = ";"),
-      N_Samples     = sum(sub_df$N_Samples),
-      N_Subjects    = sum(sub_df$N_Pairs),
-      Log2FC        = as.numeric(res$m_lfc$b[1]),
-      SE            = as.numeric(res$m_lfc$se[1]),
-      CI95_Low      = as.numeric(res$m_lfc$ci.lb[1]),
-      CI95_High     = as.numeric(res$m_lfc$ci.ub[1]),
-      t_stat        = as.numeric(res$m_lfc$zval[1]),
-      P_Value       = as.numeric(res$m_lfc$pval[1]),
-      Hedges_g      = as.numeric(res$m_g$b[1]),
-      Hedges_g_Low  = as.numeric(res$m_g$ci.lb[1]),
-      Hedges_g_High = as.numeric(res$m_g$ci.ub[1]),
-      I2_Pct        = as.numeric(res$m_lfc$I2[1]),
-      Cochran_Q_P   = as.numeric(res$m_lfc$QEp[1])
+      Tissue          = sub_df$Tissue[1],
+      Contrast        = sub_df$Contrast[1],
+      Gene            = sub_df$Gene[1],
+      K_Cohorts       = nrow(sub_df),
+      Inference_Model = res$m_lfc$model,
+      Cohorts_List    = paste(sub_df$GSE_ID, collapse = ";"),
+      N_Samples       = sum(sub_df$N_Samples),
+      N_Subjects      = sum(sub_df$N_Pairs),
+      Log2FC          = as.numeric(res$m_lfc$b),
+      SE              = as.numeric(res$m_lfc$se),
+      CI95_Low        = as.numeric(res$m_lfc$ci.lb),
+      CI95_High       = as.numeric(res$m_lfc$ci.ub),
+      t_stat          = as.numeric(res$m_lfc$zval),
+      P_Value         = as.numeric(res$m_lfc$pval),
+      Hedges_g        = as.numeric(res$m_g$b),
+      Hedges_g_Low    = as.numeric(res$m_g$ci.lb),
+      Hedges_g_High   = as.numeric(res$m_g$ci.ub),
+      I2_Pct          = as.numeric(res$m_lfc$I2),
+      Cochran_Q_P     = as.numeric(res$m_lfc$QEp)
     ))()
 )
 
@@ -1071,26 +1175,38 @@ meta_results <- bind_rows(lapply(meta_groups, pool_one_meta_row)) |>
   mutate(FDR_q = p.adjust(P_Value, method = "BH")) |>
   ungroup() |>
   left_join(gene_panel, by = "Gene") |>
+  mutate(
+    Tissue_Expressed_GT1TPM = case_when(
+      Tissue == "Vastus_Lateralis" ~ Gene %in% skm_expr_tbl$Gene,
+      TRUE                         ~ Gene %in% wbc_expr_tbl$Gene
+    )
+  ) |>
   arrange(Tissue, Contrast, P_Value)
 
-fwrite(meta_results, "02_results_tables/Table2_GEO_Paired_LMM_TargetGenes.csv")
 fwrite(meta_results, "02_results_tables/Table2_GEO_Paired_Meta_TargetGenes.csv")
 
 # ==============================================================================
-# 3. WITHIN-COHORT ssGSEA (GSVA) + RANDOM-EFFECTS META-ANALYSIS
-#    Strictly restricted to locked-panel modules without unannounced genes
+# 3. WITHIN-COHORT ssGSEA (STRICTLY TISSUE-EXPRESSED MODULES, GTEx TPM >= 1.0)
+#    Eliminates cardiac-only noise (CHRM2/RYR2/KCNJ3/KCNJ5/ADRB1) from muscle
+#    and preserves exact paired t-test inference (df = N - 1) when K = 1
 # ==============================================================================
-pathway_sets <- list(
-  Osmotic_Transcriptional_Score = c("NFAT5", "AQP3", "AQP1", "SLC6A6"),
-  Sarcolemmal_Channel_Set       = c("SLC12A2", "AQP4", "AQP1", "AQP3"),
-  Ca2_Vagal_Autonomic_Score     = c("ATP2A1", "ATP2A2", "RYR1", "ADRB1", "RYR2", "CHRM2", "KCNJ3", "KCNJ5"),
-  Endogenous_Taurine_Synth      = c("CSAD", "CDO1", "FMO1", "SLC6A13")
+skm_pathway_sets <- list(
+  SKM_Taurine_Homeostasis       = c("SLC6A6", "CSAD", "CDO1"),
+  SKM_Osmolyte_Channel_Axis     = c("AQP4", "SLC12A2", "AQP1", "NFAT5"),
+  SKM_SR_Ca2_Handling           = c("ATP2A1", "ATP2A2", "RYR1")
+)
+
+wbc_pathway_sets <- list(
+  WBC_Taurine_Axis              = c("SLC6A6", "CSAD"),
+  WBC_Osmotic_Aquaporin_Axis    = c("NFAT5", "AQP1", "AQP3"),
+  WBC_Expressed_Panel_Composite = c("SLC6A6", "CSAD", "NFAT5", "AQP1", "AQP3", "ATP2A2")
 )
 
 run_gsva_on_cohort <- function(cobj) local(
-  expr = lapply(pathway_sets, function(gs) intersect(gs, rownames(cobj$Expr))) |>
+  expr = (if (cobj$Tissue == "Vastus_Lateralis") skm_pathway_sets else wbc_pathway_sets) |>
+    (function(pset) lapply(pset, function(gs) intersect(gs, rownames(cobj$Expr))))() |>
     (function(valid_sets) Filter(function(v) length(v) >= 2, valid_sets))() |>
-    (function(vsets) if (length(vsets) == 0) NULL else if (exists("ssgseaParam", where = asNamespace("GSVA"), mode = "function")) GSVA::gsva(GSVA::ssgseaParam(exprData = cobj$Expr, geneSets = vsets, normalize = TRUE), verbose = FALSE) else GSVA::gsva(expr = cobj$Expr, gset.idx.list = vsets, method = "ssgsea", ssgsea.norm = TRUE, verbose = FALSE))() |>
+    (function(vsets) if (length(vsets) == 0) NULL else if (exists("ssgseaParam", where = asNamespace("GSVA"), mode = "function")) GSVA::gsva(GSVA::ssgseaParam(exprData = cobj$Expr, geneSets = vsets, minSize = 2, normalize = TRUE), verbose = FALSE) else GSVA::gsva(expr = cobj$Expr, gset.idx.list = vsets, method = "ssgsea", min.sz = 2, ssgsea.norm = TRUE, verbose = FALSE))() |>
     (function(smat) if (is.null(smat)) list(long = tibble(), stats = tibble()) else local(
       expr = list(
         long_df = as.data.frame(smat) |>
@@ -1119,24 +1235,45 @@ gsva_within_all  <- bind_rows(lapply(gsva_cohort_runs, `[[`, "stats"))
 
 fwrite(gsva_long_all, "01_clean_data/gsva_sample_scores_long.csv")
 
-pool_gsva_meta <- function(sdf) local(
-  expr = fit_rma_safe(sdf$Beta_Score, sdf$SE_Score) |>
-    (function(m) tibble(
-      Tissue        = sdf$Tissue[1],
-      Pathway_Score = sdf$Pathway_Score[1],
-      Contrast      = sdf$Contrast[1],
-      K_Cohorts     = nrow(sdf),
-      N_Subjects    = sum(sdf$N_Pairs),
-      Beta_Score    = as.numeric(m$b[1]),
-      SE            = as.numeric(m$se[1]),
-      CI95_Low      = as.numeric(m$ci.lb[1]),
-      CI95_High     = as.numeric(m$ci.ub[1]),
-      P_Value       = as.numeric(m$pval[1]),
-      I2_Pct        = as.numeric(m$I2[1])
+pool_gsva_exact <- function(sdf) if (nrow(sdf) == 1) local(
+  expr = list(df_t = pmax(1, sdf$N_Pairs[1] - 1), t_val = sdf$Beta_Score[1] / sdf$SE_Score[1]) |>
+    (function(st) local(
+      expr = qt(0.975, df = st$df_t) |>
+        (function(tcrit) tibble(
+          Tissue          = sdf$Tissue[1],
+          Pathway_Score   = sdf$Pathway_Score[1],
+          Contrast        = sdf$Contrast[1],
+          K_Cohorts       = 1L,
+          Inference_Model = "Exact_Paired_t",
+          N_Subjects      = as.integer(sdf$N_Pairs[1]),
+          Beta_Score      = sdf$Beta_Score[1],
+          SE              = sdf$SE_Score[1],
+          CI95_Low        = sdf$Beta_Score[1] - tcrit * sdf$SE_Score[1],
+          CI95_High       = sdf$Beta_Score[1] + tcrit * sdf$SE_Score[1],
+          P_Value         = 2 * pt(-abs(st$t_val), df = st$df_t),
+          I2_Pct          = 0
+        ))()
     ))()
-)
+) else tryCatch(
+  suppressWarnings(metafor::rma.uni(yi = sdf$Beta_Score, sei = sdf$SE_Score, method = "REML")),
+  error = function(e) suppressWarnings(metafor::rma.uni(yi = sdf$Beta_Score, sei = sdf$SE_Score, method = "DL"))
+) |>
+  (function(m) tibble(
+    Tissue          = sdf$Tissue[1],
+    Pathway_Score   = sdf$Pathway_Score[1],
+    Contrast        = sdf$Contrast[1],
+    K_Cohorts       = nrow(sdf),
+    Inference_Model = "REML_RandomEffects_Meta",
+    N_Subjects      = as.integer(sum(sdf$N_Pairs)),
+    Beta_Score      = as.numeric(m$b[1]),
+    SE              = as.numeric(m$se[1]),
+    CI95_Low        = as.numeric(m$ci.lb[1]),
+    CI95_High       = as.numeric(m$ci.ub[1]),
+    P_Value         = as.numeric(m$pval[1]),
+    I2_Pct          = as.numeric(m$I2[1])
+  ))()
 
-gsva_stats <- bind_rows(lapply(split(gsva_within_all, paste(gsva_within_all$Tissue, gsva_within_all$Pathway_Score, gsva_within_all$Contrast, sep = "||")), pool_gsva_meta)) |>
+gsva_stats <- bind_rows(lapply(split(gsva_within_all, paste(gsva_within_all$Tissue, gsva_within_all$Pathway_Score, gsva_within_all$Contrast, sep = "||")), pool_gsva_exact)) |>
   group_by(Tissue) |>
   mutate(FDR_q = p.adjust(P_Value, method = "BH")) |>
   ungroup() |>
@@ -1145,78 +1282,89 @@ gsva_stats <- bind_rows(lapply(split(gsva_within_all, paste(gsva_within_all$Tiss
 fwrite(gsva_stats, "02_results_tables/GSVA_Paired_Scores_Stats.csv")
 
 # ==============================================================================
-# 4. REPEATED-MEASURES CORRELATION (rmcorr) ON EXPRESSED MUSCLE GENES (TPM >= 1)
-#    Respects within-subject repeated biopsies & sweeps out platform baselines
+# 4. WITHIN-COHORT Z-STANDARDIZED & PLATFORM-STRATIFIED rmcorr (11 SKM GENES)
+#    Equalizes RNA-seq log2CPM vs GPL570 microarray dynamic range scales AND
+#    audits RNA-seq-only and microarray-only strata side by side
 # ==============================================================================
 expressed_skm_genes <- skm_expr_tbl$Gene
-rmcorr_wide <- paired_long |>
-  filter(Tissue == "Vastus_Lateralis", Modality_Class == "Aerobic_Endurance", Gene %in% expressed_skm_genes) |>
-  mutate(Unique_Subj = paste0(GSE_ID, "__", Subject_ID)) |>
-  group_by(Unique_Subj, Sample_ID, Gene) |>
-  summarise(Log2_Expr = mean(Log2_Expr, na.rm = TRUE), .groups = "drop") |>
-  pivot_wider(names_from = Gene, values_from = Log2_Expr) |>
-  drop_na() |>
-  group_by(Unique_Subj) |>
-  filter(n() >= 2) |>
-  ungroup() |>
-  mutate(Unique_Subj = factor(Unique_Subj)) |>
-  as.data.frame()
 
-avail_rm_genes <- intersect(expressed_skm_genes, colnames(rmcorr_wide))
-
-calc_one_rmcorr <- function(g1, g2) if (g1 == g2) tibble(
-  Gene1 = g1, Gene2 = g2, r_rm = 1.0, Spearman_Rho = 1.0, df = nrow(rmcorr_wide) - nlevels(rmcorr_wide$Unique_Subj) - 1L,
-  CI95_Low = 1.0, CI95_High = 1.0, P_Value = 0.0
-) else tryCatch(
-  rmcorr::rmcorr(participant = "Unique_Subj", measure1 = g1, measure2 = g2, dataset = rmcorr_wide) |>
-    (function(rc) tibble(
-      Gene1        = g1,
-      Gene2        = g2,
-      r_rm         = as.numeric(rc$r),
-      Spearman_Rho = as.numeric(rc$r),
-      df           = as.integer(rc$df),
-      CI95_Low     = as.numeric(rc$CI[1]),
-      CI95_High    = as.numeric(rc$CI[2]),
-      P_Value      = as.numeric(rc$p)
-    ))(),
-  error = function(e) tibble(Gene1 = g1, Gene2 = g2, r_rm = NA_real_, Spearman_Rho = NA_real_, df = NA_integer_, CI95_Low = NA_real_, CI95_High = NA_real_, P_Value = NA_real_)
+build_rmcorr_matrix <- function(long_sub_df, stratum_nm, zstd_within_cohort = TRUE) local(
+  expr = long_sub_df |>
+    mutate(Unique_Subj = paste0(GSE_ID, "__", Subject_ID)) |>
+    group_by(GSE_ID, Unique_Subj, Sample_ID, Gene) |>
+    summarise(Log2_Expr = mean(Log2_Expr, na.rm = TRUE), .groups = "drop") |>
+    group_by(GSE_ID, Gene) |>
+    mutate(Val_Use = if (zstd_within_cohort) as.numeric(scale(Log2_Expr)) else Log2_Expr) |>
+    ungroup() |>
+    select(Unique_Subj, Sample_ID, Gene, Val_Use) |>
+    pivot_wider(names_from = Gene, values_from = Val_Use) |>
+    drop_na() |>
+    group_by(Unique_Subj) |>
+    filter(n() >= 2) |>
+    ungroup() |>
+    mutate(Unique_Subj = factor(Unique_Subj)) |>
+    as.data.frame() |>
+    (function(wdf) local(
+      expr = intersect(expressed_skm_genes, colnames(wdf)) |>
+        (function(glist) expand_grid(Gene1 = glist, Gene2 = glist) |>
+          (function(grd) bind_rows(Map(function(g1, g2) if (g1 == g2) tibble(
+            Stratum = stratum_nm, Gene1 = g1, Gene2 = g2, r_rm = 1.0,
+            df = nrow(wdf) - nlevels(wdf$Unique_Subj) - 1L, CI95_Low = 1.0, CI95_High = 1.0, P_Value = 0.0
+          ) else tryCatch(
+            rmcorr::rmcorr(participant = "Unique_Subj", measure1 = g1, measure2 = g2, dataset = wdf) |>
+              (function(rc) tibble(
+                Stratum = stratum_nm, Gene1 = g1, Gene2 = g2,
+                r_rm = as.numeric(rc$r), df = as.integer(rc$df),
+                CI95_Low = as.numeric(rc$CI[1]), CI95_High = as.numeric(rc$CI[2]), P_Value = as.numeric(rc$p)
+              ))(),
+            error = function(e) tibble(Stratum = stratum_nm, Gene1 = g1, Gene2 = g2, r_rm = NA_real_, df = NA_integer_, CI95_Low = NA_real_, CI95_High = NA_real_, P_Value = NA_real_)
+          ), grd$Gene1, grd$Gene2)))() |>
+          (function(rm_raw) local(
+            expr = rm_raw |>
+              filter(Gene1 < Gene2) |>
+              mutate(FDR_Off = p.adjust(P_Value, method = "BH")) |>
+              select(Gene1, Gene2, FDR_Off) |>
+              (function(od) rm_raw |>
+                mutate(Key_A = pmin(Gene1, Gene2), Key_B = pmax(Gene1, Gene2)) |>
+                left_join(od, by = c("Key_A" = "Gene1", "Key_B" = "Gene2")) |>
+                mutate(FDR_q = ifelse(Gene1 == Gene2, 0.0, FDR_Off)) |>
+                select(-Key_A, -Key_B, -FDR_Off))()
+          ))())()
+    ))()
 )
 
-rm_grid <- expand_grid(Gene1 = avail_rm_genes, Gene2 = avail_rm_genes)
-rm_raw  <- bind_rows(Map(calc_one_rmcorr, rm_grid$Gene1, rm_grid$Gene2))
+ae_skm_long <- paired_long |>
+  filter(Tissue == "Vastus_Lateralis", Modality_Class == "Aerobic_Endurance", Gene %in% expressed_skm_genes)
 
-# Compute BH-FDR strictly on unique off-diagonal upper-triangle pairs, then mirror symmetrically
-off_diag <- rm_raw |>
-  filter(Gene1 < Gene2) |>
-  mutate(FDR_Off = p.adjust(P_Value, method = "BH")) |>
-  select(Gene1, Gene2, FDR_Off)
+cor_primary_zstd  <- build_rmcorr_matrix(ae_skm_long, "Primary_ZStd_AllAerobic_VL", TRUE)
+cor_rnaseq_only   <- build_rmcorr_matrix(filter(ae_skm_long, GSE_ID %in% c("GSE107934", "GSE120862")), "Sensitivity_RNAseq_AcuteChronic", TRUE)
+cor_array_chronic <- build_rmcorr_matrix(filter(ae_skm_long, GSE_ID == "GSE117070"), "Sensitivity_GPL570_Chronic_GSE117070", FALSE)
 
-cor_pairs <- rm_raw |>
-  mutate(Key_A = pmin(Gene1, Gene2), Key_B = pmax(Gene1, Gene2)) |>
-  left_join(off_diag, by = c("Key_A" = "Gene1", "Key_B" = "Gene2")) |>
-  mutate(FDR_q = ifelse(Gene1 == Gene2, 0.0, FDR_Off)) |>
-  select(-Key_A, -Key_B, -FDR_Off)
-
-fwrite(cor_pairs, "02_results_tables/SLC6A6_Coexpression_Matrix.csv")
+fwrite(cor_primary_zstd, "02_results_tables/SLC6A6_Coexpression_Matrix.csv")
+fwrite(bind_rows(cor_primary_zstd, cor_rnaseq_only, cor_array_chronic), "02_results_tables/SLC6A6_Coexpression_Platform_Sensitivity.csv")
 
 # ==============================================================================
-# 5. TRANSCRIPTOME-WIDE META-Z GO_BP & REACTOME GSEA (VASTUS LATERALIS ACUTE AE)
+# 5. TRANSCRIPTOME-WIDE META-Z GO_BP & REACTOME GSEA + LEADING-EDGE DEDUP
 # ==============================================================================
 ac_full_tts <- Filter(
   function(df) nrow(df) > 1000 && df$Tissue[1] == "Vastus_Lateralis" && df$Contrast[1] == "Acute_Aerobic_4h_vs_PRE",
   lapply(all_contrast_runs, `[[`, "full_tt")
 )
 
+# Strictly exclude unexpressed zero-variance genes (e.g., dead olfactory receptors with 0 counts in muscle)
+# before Stouffer Meta-Z ranking to eliminate fgsea 0-tie enrichment artifacts!
 meta_gene_z <- bind_rows(ac_full_tts) |>
+  filter(!is.na(Mean_Expr), Mean_Expr > 0, !is.na(SD_Diff), SD_Diff > 1e-4, !is.na(P_Limma)) |>
   mutate(z_signed = sign(Log2FC) * qnorm(pmax(1e-300, pmin(0.999999, 1 - P_Limma / 2))), w_n = sqrt(N_Pairs)) |>
   group_by(Gene) |>
-  filter(n() >= 1) |>
+  filter(n() >= 2) |>
   summarise(
     Meta_Z    = sum(w_n * z_signed, na.rm = TRUE) / sqrt(sum(w_n^2, na.rm = TRUE)),
     Mean_LFC  = weighted.mean(Log2FC, w = N_Pairs, na.rm = TRUE),
     K_Studies = n(),
     .groups   = "drop"
   ) |>
+  filter(is.finite(Meta_Z)) |>
   rename(SYMBOL = Gene)
 
 entrez_map <- suppressMessages(bitr(meta_gene_z$SYMBOL, fromType = "SYMBOL", toType = "ENTREZID", OrgDb = org.Hs.eg.db))
@@ -1228,8 +1376,10 @@ ranked_df  <- meta_gene_z |>
 
 gene_list_entrez <- setNames(ranked_df$t, ranked_df$ENTREZID)
 
-gsea_go    <- suppressMessages(gseGO(geneList = gene_list_entrez, OrgDb = org.Hs.eg.db, ont = "BP", minGSSize = 15, maxGSSize = 500, pvalueCutoff = 1.0, verbose = FALSE))
-gsea_react <- suppressMessages(gsePathway(geneList = gene_list_entrez, organism = "human", minGSSize = 15, maxGSSize = 500, pvalueCutoff = 1.0, verbose = FALSE))
+set.seed(42)
+gsea_go    <- suppressMessages(gseGO(geneList = gene_list_entrez, OrgDb = org.Hs.eg.db, ont = "BP", minGSSize = 15, maxGSSize = 500, eps = 0, pvalueCutoff = 1.0, verbose = FALSE))
+set.seed(42)
+gsea_react <- suppressMessages(gsePathway(geneList = gene_list_entrez, organism = "human", minGSSize = 15, maxGSSize = 500, eps = 0, pvalueCutoff = 1.0, verbose = FALSE))
 
 gsea_combined <- bind_rows(
   as_tibble(gsea_go@result) |> mutate(Database = "GO_BP"),
@@ -1245,14 +1395,30 @@ gsea_targeted <- gsea_combined |>
   slice_head(n = 60)
 fwrite(gsea_targeted, "02_results_tables/GSEA_Osmotic_Ion_Ca2_TargetedAudit.csv")
 
-# Export top 6 GO_BP + top 6 Reactome pathways so Figure 3B truthfully displays BOTH databases
+# Greedy leading-edge Jaccard deduplication (< 0.45) so Figure 3B shows non-redundant top GO_BP & Reactome pathways
+jaccard_str <- function(a_str, b_str) local(
+  expr = list(a = unlist(strsplit(as.character(a_str), "/")), b = unlist(strsplit(as.character(b_str), "/"))) |>
+    (function(s) length(intersect(s$a, s$b)) / pmax(1, length(union(s$a, s$b))))()
+)
+
+dedup_top_gsea <- function(df_db, max_keep = 6L, max_jacc = 0.45) local(
+  expr = df_db |>
+    arrange(p.adjust, desc(abs(NES))) |>
+    slice_head(n = 80) |>
+    (function(cand) if (nrow(cand) == 0) cand else cand[Reduce(
+      function(kept_idx, i) if (length(kept_idx) >= max_keep) kept_idx else if (length(kept_idx) == 0 || max(sapply(kept_idx, function(k) jaccard_str(cand$core_enrichment[i], cand$core_enrichment[k]))) < max_jacc) c(kept_idx, i) else kept_idx,
+      seq_len(nrow(cand)),
+      init = integer(0)
+    ), , drop = FALSE])()
+)
+
 top12_gsea <- bind_rows(
-  gsea_combined |> filter(Database == "GO_BP", p.adjust < 0.05) |> slice_head(n = 6),
-  gsea_combined |> filter(Database == "Reactome", p.adjust < 0.05) |> slice_head(n = 6)
+  dedup_top_gsea(filter(gsea_combined, Database == "GO_BP", p.adjust < 0.05), 6L, 0.45),
+  dedup_top_gsea(filter(gsea_combined, Database == "Reactome", p.adjust < 0.05), 6L, 0.45)
 )
 top12_gsea <- if (nrow(top12_gsea) >= 8) top12_gsea else bind_rows(
-  gsea_combined |> filter(Database == "GO_BP") |> slice_head(n = 6),
-  gsea_combined |> filter(Database == "Reactome") |> slice_head(n = 6)
+  dedup_top_gsea(filter(gsea_combined, Database == "GO_BP"), 6L, 0.45),
+  dedup_top_gsea(filter(gsea_combined, Database == "Reactome"), 6L, 0.45)
 )
 
 expand_ridge_row <- function(desc_str, db_str, nes_val, fdr_val, core_str) tibble(
@@ -1265,23 +1431,27 @@ expand_ridge_row <- function(desc_str, db_str, nes_val, fdr_val, core_str) tibbl
 
 ridge_dist_df <- bind_rows(pmap(list(top12_gsea$Description, top12_gsea$Database, top12_gsea$NES, top12_gsea$p.adjust, top12_gsea$core_enrichment), expand_ridge_row))
 fwrite(ridge_dist_df, "01_clean_data/GSEA_Ridgeline_GeneDist.csv")
-message("[03_lmm_gsva_network v3] Completed two-stage paired meta-analysis, ssGSEA, rmcorr (TPM>=1), and GO_BP+Reactome GSEA.")
+message("[03_lmm_gsva_network v4] Completed exact two-stage paired meta-analysis (K=1 limma-t preserved), tissue-expressed ssGSEA, z-standardized & platform-stratified rmcorr, and deduplicated GO_BP+Reactome GSEA.")
 
-report_stage_outputs("Stage_03_LMM_GSVA_GSEA")
-sync_results_to_drive("Stage_03")
+report_stage_outputs("Stage_03_Paired_Meta_GSEA")
+
 
 # ==============================================================================
-# Script: 04_mr_mvmr_coloc.R (v3 STROBE-MR Peer-Review Audited)
+# Script: 04_mr_mvmr_coloc.R (v4 STROBE-MR Forensic-Audit Rebuilt)
 # Purpose: Stage 3 - Rigorous STROBE-MR Human Genetic Causality:
 #          1) Positive-exposure oriented (beta.exposure > 0) 2SMR + full IVW,
 #             Weighted Median, MR-Egger slope/intercept, MR-PRESSO outlier-
-#             corrected estimates & 1000G EUR tag-SNP rescue for VgHRV;
-#          2) Explicit Sample-Overlap & Winner's-Curse Analytical Bias Audit;
-#          3) Collider-free 4-Exposure MVMR (ALM + BMI + Standing Height +
-#             Cystatin-C eGFRcys) with MVMR-IVW, MVMR-Median & MVMR-Egger +
-#             side-by-side creatinine-based eGFRcrea collider comparison;
+#             corrected estimates & 1000G EUR tag-SNP rescue (0 NAs);
+#          2) Exact Burgess et al. (2016) Sample-Overlap Relative Bias Audit;
+#          3) Collider-free 4-Exposure & Parsimonious 3-Exposure MVMR
+#             (ALM + BMI + Standing Height + Cystatin-C eGFRcys; plus No-BMI &
+#             No-Height sensitivity to diagnose Conditional F collinearity) with
+#             MVMR-IVW, MVMR-Median, MVMR-Egger (incl. intercept beta/P) &
+#             MVMR-Lasso + side-by-side eGFRcrea collider comparison;
 #          4) Non-overlapping GTEx v8 multi-tissue SLC6A6 cis-eQTL Drug-Target
-#             MR & Bayesian colocalization reporting full PP.H0..PP.H4
+#             MR (strict independent r2<0.001 + LD-matrix-adjusted r2<0.1 IVW
+#             via MendelianRandomization::mr_ivw(..., correl=TRUE)) & exact
+#             ac/an EAF Bayesian colocalization reporting full PP.H0..PP.H4
 # Style: Flat linear execution (ZERO curly braces)
 # ==============================================================================
 
@@ -1371,7 +1541,7 @@ gwas_ftp_config <- tibble(
 )
 fwrite(gwas_ftp_config, "01_clean_data/GWAS_Source_Mapping_Config.csv")
 
-py_dl_bin <- if (nzchar(Sys.which("python3"))) Sys.which("python3") else Sys.which("python")
+py_dl_bin <- if (file.exists("C:/Users/123/Desktop/python/python.exe")) "C:/Users/123/Desktop/python/python.exe" else if (nzchar(Sys.which("python3")) && !grepl("WindowsApps", Sys.which("python3"), ignore.case = TRUE)) Sys.which("python3") else Sys.which("python")
 dl_helper <- "scripts/helper_ebi_download.py"
 
 is_valid_gz <- function(path_str, min_bytes = 1e7) file.exists(path_str) && file.info(path_str)$size >= min_bytes && (!nzchar(Sys.which("gzip")) || system2("gzip", c("-t", shQuote(path_str)), stdout = FALSE, stderr = FALSE) == 0)
@@ -1421,7 +1591,7 @@ clump_exposure_local <- function(exp_df, r2_val = 0.001, kb_val = 10000) local(
 # ==============================================================================
 # 3. LOW-MEMORY STREAMING GWAS PARSER & POSITIVE-EXPOSURE ALLELE ORIENTATION
 # ==============================================================================
-py_bin    <- if (nzchar(Sys.which("python3"))) Sys.which("python3") else Sys.which("python")
+py_bin    <- if (file.exists("C:/Users/123/Desktop/python/python.exe")) "C:/Users/123/Desktop/python/python.exe" else if (nzchar(Sys.which("python3")) && !grepl("WindowsApps", Sys.which("python3"), ignore.case = TRUE)) Sys.which("python3") else Sys.which("python")
 filter_py <- "scripts/helper_gwas_filter.py"
 
 pick_col <- function(cols_avail, candidates) local(
@@ -1540,7 +1710,13 @@ prepare_harmonised_pair <- function(exp_dat, exp_cand_pool, exp_key_str, out_key
           as.data.frame() |>
           format_data(type = "exposure", snp_col = "SNP", beta_col = "beta", se_col = "se", eaf_col = "eaf", effect_allele_col = "effect_allele", other_allele_col = "other_allele", pval_col = "pval", samplesize_col = "samplesize", phenotype_col = "Phenotype") |>
           (function(fd) clump_exposure_local(fd, r2_val = r2_clump, kb_val = kb_clump))() |>
-          mutate(Exposure_Key = exp_key_str) |>
+          mutate(
+            R2               = (beta.exposure^2) / (beta.exposure^2 + samplesize.exposure * (se.exposure^2)),
+            F_stat           = (R2 * (samplesize.exposure - 2)) / pmax(1 - R2, 1e-9),
+            P_Threshold_Used = ifelse("P_Threshold_Used" %in% colnames(exp_dat), exp_dat$P_Threshold_Used[1], "Proxy_Rescued_Pool"),
+            GW_Significant   = pval.exposure < 5e-8,
+            Exposure_Key     = exp_key_str
+          ) |>
           (function(re_exp) if (nrow(re_exp) <= nrow(h1)) mutate(orient_positive_exposure(h1), Proxy_Rescued = FALSE) else harmonise_data(exposure_dat = re_exp, outcome_dat = filter(od_pool, SNP %in% re_exp$SNP), action = 2) |>
             filter(mr_keep) |>
             orient_positive_exposure() |>
@@ -1558,15 +1734,8 @@ outcome_targets_tau <- tibble(
 # ==============================================================================
 invisible(lapply(gwas_ftp_config$Trait_Key, ensure_trait_downloaded))
 
-sec46_outputs <- c(
-  "02_results_tables/TableS_Taurine_Instrument_SNPs.csv",
-  "02_results_tables/Table3_Univariable_MR_Main_Sensitivity.csv",
-  "01_clean_data/mr_scatter_Harmonised_Pairs.csv",
-  "02_results_tables/MR_Sample_Overlap_Bias_Audit.csv",
-  "02_results_tables/MVMR_SMM_UrinarySolutes_Results.csv"
-)
-sec46_cached <- all(file.exists(sec46_outputs)) && all(file.info(sec46_outputs)$size > 200)
-if (sec46_cached) message("[04_mr_mvmr_coloc v3] Verified existing Sections 4-6 outputs on disk; proceeding to Sections 7-8...")
+# Always recompute Sections 4-8 in v4 (no stale v3 cache skip)
+sec46_cached <- FALSE
 
 tau_cand <- if (sec46_cached) tibble() else stream_gwas_pval("Taurine_CLSA", 1e-5, "Circulating_Taurine") |>
   mutate(
@@ -1618,6 +1787,7 @@ alm_exp <- if (sec46_cached) tibble() else stream_gwas_pval("ebi-a-GCST90000025"
     R2                  = (beta.exposure^2) / (beta.exposure^2 + samplesize.exposure * (se.exposure^2)),
     F_stat              = (R2 * (samplesize.exposure - 2)) / pmax(1 - R2, 1e-9),
     P_Threshold_Used    = "5e-8_UKB_GCST90000025",
+    GW_Significant      = pval.exposure < 5e-8,
     Exposure_Key        = "ALM_SMM"
   ) |>
   filter(F_stat > 10)
@@ -1725,22 +1895,23 @@ harmonised_all <- if (sec46_cached) tibble() else bind_rows(
 if (!sec46_cached) fwrite(univar_mr_table, "02_results_tables/Table3_Univariable_MR_Main_Sensitivity.csv")
 if (!sec46_cached) fwrite(harmonised_all,  "01_clean_data/mr_scatter_Harmonised_Pairs.csv")
 
-overlap_audit <- if (sec46_cached) fread("02_results_tables/MR_Sample_Overlap_Bias_Audit.csv") else univar_mr_table |>
+overlap_audit <- univar_mr_table |>
   filter(method %in% c("Inverse variance weighted", "Wald ratio"), Exposure_Key %in% c("Circulating_Taurine", "ALM_SMM")) |>
   mutate(
-    Exposure_Cohort             = ifelse(Exposure_Key == "Circulating_Taurine", "CLSA_Canada_EUR (N=8,219)", "UK_Biobank_EUR (N=450,243)"),
-    Outcome_Cohort              = ifelse(outcome == "HRV_HF_pvRSA", "VgHRV_Consortium_EUR (N=53,174)", "UK_Biobank_EUR"),
-    Max_Sample_Overlap_Pct      = ifelse(Exposure_Key == "Circulating_Taurine", 0.0, 88.1),
-    Approx_Rel_Bias_Pct_1_div_F = round((Max_Sample_Overlap_Pct / 100) * (100 / Mean_F_Stat), 3),
-    Expected_Type1_Err_Alpha05  = round(2 * pnorm(-1.96 + (Max_Sample_Overlap_Pct / 100) * 0.3 / sqrt(Mean_F_Stat)), 4)
+    Exposure_Cohort                 = ifelse(Exposure_Key == "Circulating_Taurine", "CLSA_Canada_EUR (N=8,219)", "UK_Biobank_EUR (N=450,243)"),
+    Outcome_Cohort                  = ifelse(outcome == "HRV_HF_pvRSA", "VgHRV_Consortium_EUR (N=53,174)", "UK_Biobank_EUR"),
+    Max_Sample_Overlap_Pct          = ifelse(Exposure_Key == "Circulating_Taurine", 0.0, 88.1),
+    Burgess2016_Rel_Bias_Pct        = round((Max_Sample_Overlap_Pct / 100) * (100 / Mean_F_Stat), 3),
+    Burgess2016_Bias_Per_SD_Confound = round((Max_Sample_Overlap_Pct / 100) / Mean_F_Stat, 5)
   ) |>
-  select(Exposure_Key, outcome, Exposure_Cohort, Outcome_Cohort, nsnp, Mean_F_Stat, Total_R2_Pct, Max_Sample_Overlap_Pct, Approx_Rel_Bias_Pct_1_div_F, Expected_Type1_Err_Alpha05)
-if (!sec46_cached) fwrite(overlap_audit, "02_results_tables/MR_Sample_Overlap_Bias_Audit.csv")
+  select(Exposure_Key, outcome, Exposure_Cohort, Outcome_Cohort, nsnp, Mean_F_Stat, Total_R2_Pct, Max_Sample_Overlap_Pct, Burgess2016_Rel_Bias_Pct, Burgess2016_Bias_Per_SD_Confound)
+fwrite(overlap_audit, "02_results_tables/MR_Sample_Overlap_Bias_Audit.csv")
 invisible(gc())
 
 # ==============================================================================
-# 6. COLLIDER-FREE 4-EXPOSURE MVMR (ALM + BMI + STANDING HEIGHT + eGFRcys)
-#    + ROBUST MVMR (MVMR-IVW, MVMR-MEDIAN, MVMR-EGGER) + eGFRcrea COMPARISON
+# 6. COLLIDER-FREE 4-EXPOSURE & PARSIMONIOUS 3-EXPOSURE MVMR
+#    (MVMR-IVW, MVMR-Median, MVMR-Egger incl. intercept, MVMR-Lasso)
+#    + SIDE-BY-SIDE CREATININE-BASED eGFRcrea COLLIDER COMPARISON
 # ==============================================================================
 build_mvmr_exposures_set <- function(key_map_vec) local(
   expr = lapply(names(key_map_vec), function(tk) stream_gwas_pval(tk, 5e-8, unname(key_map_vec[tk]))) |>
@@ -1776,6 +1947,16 @@ primary_mvmr_map <- c(
   "Height_GIANT"       = "Standing_Height",
   "eGFRcys_CKDGen"     = "eGFRcys"
 )
+parsim_nobmi_map <- c(
+  "ebi-a-GCST90000025" = "ALM_SMM",
+  "Height_GIANT"       = "Standing_Height",
+  "eGFRcys_CKDGen"     = "eGFRcys"
+)
+parsim_noht_map <- c(
+  "ebi-a-GCST90000025" = "ALM_SMM",
+  "ieu-b-40"           = "BMI",
+  "eGFRcys_CKDGen"     = "eGFRcys"
+)
 collider_mvmr_map <- c(
   "ebi-a-GCST90000025" = "ALM_SMM",
   "ieu-b-40"           = "BMI",
@@ -1783,8 +1964,10 @@ collider_mvmr_map <- c(
   "ebi-a-GCST008059"   = "eGFRcrea_Collider"
 )
 
-mvmr_exp_primary  <- if (sec46_cached) tibble() else build_mvmr_exposures_set(primary_mvmr_map)
-mvmr_exp_collider <- if (sec46_cached) tibble() else build_mvmr_exposures_set(collider_mvmr_map)
+mvmr_exp_primary  <- build_mvmr_exposures_set(primary_mvmr_map)
+mvmr_exp_nobmi    <- build_mvmr_exposures_set(parsim_nobmi_map)
+mvmr_exp_noht     <- build_mvmr_exposures_set(parsim_noht_map)
+mvmr_exp_collider <- build_mvmr_exposures_set(collider_mvmr_map)
 
 run_mvmr_suite <- function(exp_set_df, key_map_vec, out_id, out_name, spec_label, run_robust = TRUE) local(
   expr = load_outcome_local_ftp(unique(exp_set_df$SNP), out_id, out_name) |>
@@ -1806,52 +1989,74 @@ run_mvmr_suite <- function(exp_set_df, key_map_vec, out_id, out_name, spec_label
             (function(diag_v) bind_rows(
               as.data.frame(MVMR::ivw_mvmr(r_input = st$f_mvmr)) |>
                 transmute(
-                  Model_Spec       = spec_label,
-                  MVMR_Estimator   = "MVMR_IVW",
-                  Outcome          = out_name,
-                  Exposure_ID      = st$col_ids,
-                  Exposure_Key     = st$exp_keys,
-                  N_SNPs           = diag_v$n_snps,
-                  Beta_MVMR        = as.numeric(Estimate),
-                  SE_MVMR          = as.numeric(`Std. Error`),
-                  P_Value          = as.numeric(`Pr(>|t|)`),
-                  Conditional_F    = diag_v$cond_f,
-                  MVMR_Q_Pval      = diag_v$q_pval,
-                  MVMR_Egger_Int_P = NA_real_
+                  Model_Spec          = spec_label,
+                  MVMR_Estimator      = "MVMR_IVW",
+                  Outcome             = out_name,
+                  Exposure_ID         = st$col_ids,
+                  Exposure_Key        = st$exp_keys,
+                  N_SNPs              = diag_v$n_snps,
+                  Beta_MVMR           = as.numeric(Estimate),
+                  SE_MVMR             = as.numeric(`Std. Error`),
+                  P_Value             = as.numeric(`Pr(>|t|)`),
+                  Conditional_F       = diag_v$cond_f,
+                  MVMR_Q_Pval         = diag_v$q_pval,
+                  MVMR_Egger_Int_Beta = NA_real_,
+                  MVMR_Egger_Int_P    = NA_real_
                 ),
               if (!run_robust) tibble() else tryCatch(
                 MendelianRandomization::mr_mvmedian(st$mr_mv_in, iterations = 1000, seed = 42) |>
                   (function(mm) tibble(
-                    Model_Spec       = spec_label,
-                    MVMR_Estimator   = "MVMR_Median",
-                    Outcome          = out_name,
-                    Exposure_ID      = st$col_ids,
-                    Exposure_Key     = st$exp_keys,
-                    N_SNPs           = diag_v$n_snps,
-                    Beta_MVMR        = as.numeric(mm@Estimate),
-                    SE_MVMR          = as.numeric(mm@StdError),
-                    P_Value          = as.numeric(mm@Pvalue),
-                    Conditional_F    = diag_v$cond_f,
-                    MVMR_Q_Pval      = diag_v$q_pval,
-                    MVMR_Egger_Int_P = NA_real_
+                    Model_Spec          = spec_label,
+                    MVMR_Estimator      = "MVMR_Median",
+                    Outcome             = out_name,
+                    Exposure_ID         = st$col_ids,
+                    Exposure_Key        = st$exp_keys,
+                    N_SNPs              = diag_v$n_snps,
+                    Beta_MVMR           = as.numeric(mm@Estimate),
+                    SE_MVMR             = as.numeric(mm@StdError),
+                    P_Value             = as.numeric(mm@Pvalue),
+                    Conditional_F       = diag_v$cond_f,
+                    MVMR_Q_Pval         = diag_v$q_pval,
+                    MVMR_Egger_Int_Beta = NA_real_,
+                    MVMR_Egger_Int_P    = NA_real_
                   ))(),
                 error = function(e) tibble()
               ),
               if (!run_robust) tibble() else tryCatch(
                 MendelianRandomization::mr_mvegger(st$mr_mv_in, orientate = ifelse(is.na(diag_v$alm_ix), 1L, diag_v$alm_ix)) |>
                   (function(me) tibble(
-                    Model_Spec       = spec_label,
-                    MVMR_Estimator   = "MVMR_Egger",
-                    Outcome          = out_name,
-                    Exposure_ID      = st$col_ids,
-                    Exposure_Key     = st$exp_keys,
-                    N_SNPs           = diag_v$n_snps,
-                    Beta_MVMR        = as.numeric(me@Estimate),
-                    SE_MVMR          = as.numeric(me@StdError.Est),
-                    P_Value          = as.numeric(me@Pvalue.Est),
-                    Conditional_F    = diag_v$cond_f,
-                    MVMR_Q_Pval      = diag_v$q_pval,
-                    MVMR_Egger_Int_P = as.numeric(me@Pvalue.Int)
+                    Model_Spec          = spec_label,
+                    MVMR_Estimator      = "MVMR_Egger",
+                    Outcome             = out_name,
+                    Exposure_ID         = st$col_ids,
+                    Exposure_Key        = st$exp_keys,
+                    N_SNPs              = diag_v$n_snps,
+                    Beta_MVMR           = as.numeric(me@Estimate),
+                    SE_MVMR             = as.numeric(me@StdError.Est),
+                    P_Value             = as.numeric(me@Pvalue.Est),
+                    Conditional_F       = diag_v$cond_f,
+                    MVMR_Q_Pval         = diag_v$q_pval,
+                    MVMR_Egger_Int_Beta = as.numeric(me@Intercept),
+                    MVMR_Egger_Int_P    = as.numeric(me@Pvalue.Int)
+                  ))(),
+                error = function(e) tibble()
+              ),
+              if (!run_robust) tibble() else tryCatch(
+                MendelianRandomization::mr_mvlasso(st$mr_mv_in) |>
+                  (function(ml) tibble(
+                    Model_Spec          = spec_label,
+                    MVMR_Estimator      = "MVMR_Lasso",
+                    Outcome             = out_name,
+                    Exposure_ID         = st$col_ids,
+                    Exposure_Key        = st$exp_keys,
+                    N_SNPs              = as.integer(ml@Valid),
+                    Beta_MVMR           = as.numeric(ml@Estimate),
+                    SE_MVMR             = as.numeric(ml@StdError),
+                    P_Value             = as.numeric(ml@Pvalue),
+                    Conditional_F       = diag_v$cond_f,
+                    MVMR_Q_Pval         = diag_v$q_pval,
+                    MVMR_Egger_Int_Beta = NA_real_,
+                    MVMR_Egger_Int_P    = NA_real_
                   ))(),
                 error = function(e) tibble()
               )
@@ -1861,13 +2066,17 @@ run_mvmr_suite <- function(exp_set_df, key_map_vec, out_id, out_name, spec_label
     mutate(CI95_Low = Beta_MVMR - 1.96 * SE_MVMR, CI95_High = Beta_MVMR + 1.96 * SE_MVMR)
 )
 
-mvmr_results <- if (sec46_cached) fread("02_results_tables/MVMR_SMM_UrinarySolutes_Results.csv") else bind_rows(
-  run_mvmr_suite(mvmr_exp_primary,  primary_mvmr_map,  "ebi-a-GCST90013987", "Urine_Creatinine", "Primary_ColliderFree_eGFRcys", TRUE),
-  run_mvmr_suite(mvmr_exp_primary,  primary_mvmr_map,  "ebi-a-GCST90013989", "Urine_Sodium",     "Primary_ColliderFree_eGFRcys", TRUE),
-  run_mvmr_suite(mvmr_exp_primary,  primary_mvmr_map,  "ebi-a-GCST90013988", "Urine_Potassium",  "Primary_ColliderFree_eGFRcys", TRUE),
-  run_mvmr_suite(mvmr_exp_collider, collider_mvmr_map, "ebi-a-GCST90013987", "Urine_Creatinine", "Sensitivity_Collider_eGFRcrea", FALSE)
+mvmr_results <- bind_rows(
+  run_mvmr_suite(mvmr_exp_primary,  primary_mvmr_map,  "ebi-a-GCST90013987", "Urine_Creatinine", "Primary_ColliderFree_eGFRcys",  TRUE),
+  run_mvmr_suite(mvmr_exp_primary,  primary_mvmr_map,  "ebi-a-GCST90013989", "Urine_Sodium",     "Primary_ColliderFree_eGFRcys",  TRUE),
+  run_mvmr_suite(mvmr_exp_primary,  primary_mvmr_map,  "ebi-a-GCST90013988", "Urine_Potassium",  "Primary_ColliderFree_eGFRcys",  TRUE),
+  run_mvmr_suite(mvmr_exp_nobmi,    parsim_nobmi_map,  "ebi-a-GCST90013987", "Urine_Creatinine", "Parsimonious_3Exp_Height_eGFRcys", TRUE),
+  run_mvmr_suite(mvmr_exp_nobmi,    parsim_nobmi_map,  "ebi-a-GCST90013989", "Urine_Sodium",     "Parsimonious_3Exp_Height_eGFRcys", TRUE),
+  run_mvmr_suite(mvmr_exp_nobmi,    parsim_nobmi_map,  "ebi-a-GCST90013988", "Urine_Potassium",  "Parsimonious_3Exp_Height_eGFRcys", TRUE),
+  run_mvmr_suite(mvmr_exp_noht,     parsim_noht_map,   "ebi-a-GCST90013987", "Urine_Creatinine", "Parsimonious_3Exp_BMI_eGFRcys",    FALSE),
+  run_mvmr_suite(mvmr_exp_collider, collider_mvmr_map, "ebi-a-GCST90013987", "Urine_Creatinine", "Sensitivity_Collider_eGFRcrea",    TRUE)
 )
-if (!sec46_cached) fwrite(mvmr_results, "02_results_tables/MVMR_SMM_UrinarySolutes_Results.csv")
+fwrite(mvmr_results, "02_results_tables/MVMR_SMM_UrinarySolutes_Results.csv")
 invisible(gc())
 
 # ==============================================================================
@@ -1977,10 +2186,10 @@ fetch_gtex_slc6a6_cis <- function(ds_id, tis_lbl, n_samp, tbx_url) local(
       ) else character(0)
     ) |>
       (function(run_st) list(
-        m   = if (length(run_st$logs) > 0) message(paste(run_st$logs, collapse = "
-")) else NULL,
+        m   = if (length(run_st$logs) > 0) message(paste(run_st$logs, collapse = "\n")) else NULL,
         dat = if (!file.exists(out_f) || file.info(out_f)$size < 200) empty_eqtl_tbl else fread(out_f) |>
           filter(gene_id == "ENSG00000131389" | molecular_trait_id == "ENSG00000131389") |>
+          (function(dt) mutate(dt, eaf_exact = if ("ac" %in% colnames(dt) && "an" %in% colnames(dt)) ifelse(!is.na(ac) & !is.na(an) & as.numeric(an) > 0, as.numeric(ac) / as.numeric(an), as.numeric(maf)) else as.numeric(maf)))() |>
           transmute(
             Dataset_ID    = ds_id,
             Tissue        = tis_lbl,
@@ -1991,7 +2200,7 @@ fetch_gtex_slc6a6_cis <- function(ds_id, tis_lbl, n_samp, tbx_url) local(
             other_allele  = toupper(as.character(ref)),
             beta          = as.numeric(beta),
             se            = as.numeric(se),
-            eaf           = as.numeric(maf),
+            eaf           = pmin(pmax(as.numeric(eaf_exact), 0.005), 0.995),
             pval          = as.numeric(pvalue),
             samplesize    = ifelse(!is.na(an) & an > 0, round(as.numeric(an) / 2), as.numeric(n_samp)),
             Phenotype     = paste0("SLC6A6_eQTL_", tis_lbl)
@@ -2008,7 +2217,57 @@ gtex_cis_all <- bind_rows(
 )
 if (nrow(gtex_cis_all) == 0) stop("GTEx v8 SLC6A6 cis-eQTL extraction returned 0 rows across all 6 tissues.")
 
-run_cis_eqtl_mr_tissue <- function(tis_nm) local(
+# Transparent inventory across ALL 6 GTEx tissues (explicitly documenting why Heart_Left_Ventricle has 0 SNPs < 5e-4)
+cis_inventory <- gtex_cis_all |>
+  group_by(Dataset_ID, Tissue) |>
+  summarise(
+    N_cis_SNPs_Total = n(),
+    Sample_Size      = round(median(samplesize, na.rm = TRUE)),
+    Lead_SNP         = SNP[which.min(pval)],
+    Min_P_Value      = min(pval, na.rm = TRUE),
+    N_SNPs_P_5e8     = sum(pval < 5e-8),
+    N_SNPs_P_5e6     = sum(pval < 5e-6),
+    N_SNPs_P_5e4     = sum(pval < 5e-4),
+    .groups          = "drop"
+  )
+fwrite(cis_inventory, "02_results_tables/Table_SLC6A6_cis_eQTL_Inventory.csv")
+
+# Exact allele-aligned 1000G EUR LD correlation matrix helper for correlated cis-eQTL IVW
+compute_ld_cor_ivw <- function(hd) if (nrow(hd) == 1) mr(hd, method_list = "mr_wald_ratio") |>
+  as_tibble() |>
+  transmute(Method = "Wald ratio", N_cis_SNPs = as.integer(nsnp), Beta_cis_MR = as.numeric(b), SE_cis_MR = as.numeric(se), P_Value = as.numeric(pval)) else tryCatch(
+  ieugwasr::ld_matrix_local(hd$SNP, bfile = ld_bfile, plink_bin = genetics.binaRies::get_plink_binary(), with_alleles = TRUE) |>
+    (function(rmat) local(
+      expr = list(
+        rs_names = sub("_.*", "", rownames(rmat)),
+        a1_ref   = sub("^[^_]+_([^_]+)_.*", "\\1", rownames(rmat))
+      ) |>
+        (function(info) match(hd$SNP, info$rs_names) |>
+          (function(ord) if (any(is.na(ord))) stop("SNP missing from LD matrix") else local(
+            expr = list(
+              R0 = rmat[ord, ord, drop = FALSE],
+              fl = ifelse(toupper(info$a1_ref[ord]) == toupper(hd$effect_allele.exposure), 1, -1)
+            ) |>
+              (function(x) (x$R0 * outer(x$fl, x$fl)) |>
+                (function(R_al) MendelianRandomization::mr_ivw(
+                  MendelianRandomization::mr_input(bx = hd$beta.exposure, bxse = hd$se.exposure, by = hd$beta.outcome, byse = hd$se.outcome, corr = R_al),
+                  correl = TRUE
+                ))() |>
+                (function(res) tibble(
+                  Method      = "LD-adjusted IVW (correl=TRUE)",
+                  N_cis_SNPs  = as.integer(nrow(hd)),
+                  Beta_cis_MR = as.numeric(res@Estimate),
+                  SE_cis_MR   = as.numeric(res@StdError),
+                  P_Value     = as.numeric(res@Pvalue)
+                ))())()
+          ))())()
+    ))(),
+  error = function(e) mr(hd, method_list = "mr_ivw") |>
+    as_tibble() |>
+    transmute(Method = "Inverse variance weighted", N_cis_SNPs = as.integer(nsnp), Beta_cis_MR = as.numeric(b), SE_cis_MR = as.numeric(se), P_Value = as.numeric(pval))
+)
+
+run_cis_eqtl_mr_mode <- function(tis_nm, r2_val, mode_lbl) local(
   expr = gtex_cis_all |>
     filter(Tissue == tis_nm, pval < 5e-4) |>
     mutate(
@@ -2019,33 +2278,35 @@ run_cis_eqtl_mr_tissue <- function(tis_nm) local(
     (function(cand) if (nrow(cand) == 0) tibble() else cand |>
       as.data.frame() |>
       format_data(type = "exposure", snp_col = "SNP", beta_col = "beta", se_col = "se", eaf_col = "eaf", effect_allele_col = "effect_allele", other_allele_col = "other_allele", pval_col = "pval", samplesize_col = "samplesize", phenotype_col = "Phenotype") |>
-      (function(fd) clump_exposure_local(fd, r2_val = 0.1, kb_val = 500))() |>
+      (function(fd) clump_exposure_local(fd, r2_val = r2_val, kb_val = 500))() |>
       (function(cl_iv) if (nrow(cl_iv) == 0) tibble() else bind_rows(Map(function(ok, ol) local(
-        expr = prepare_harmonised_pair(cl_iv, cand, paste0("SLC6A6_eQTL_", tis_nm), ok, ol, r2_clump = 0.1, kb_clump = 500) |>
-          (function(hd) if (nrow(hd) == 0) tibble() else mr(hd, method_list = if (nrow(hd) == 1) "mr_wald_ratio" else "mr_ivw") |>
+        expr = prepare_harmonised_pair(cl_iv, cand, paste0("SLC6A6_eQTL_", tis_nm), ok, ol, r2_clump = r2_val, kb_clump = 500) |>
+          (function(hd) if (nrow(hd) == 0) tibble() else (if (r2_val <= 0.005) mr(hd, method_list = if (nrow(hd) == 1) "mr_wald_ratio" else "mr_ivw") |>
             as_tibble() |>
-            transmute(
+            transmute(Method = method, N_cis_SNPs = as.integer(nsnp), Beta_cis_MR = as.numeric(b), SE_cis_MR = as.numeric(se), P_Value = as.numeric(pval)) else compute_ld_cor_ivw(hd)) |>
+            mutate(
+              LD_Clump_Mode   = mode_lbl,
               eQTL_Tissue     = tis_nm,
               Target_Gene     = "SLC6A6",
               Instrument_Tier = ifelse(min(hd$pval.exposure) < 5e-8, "GenomeWide_cis_5e-8", ifelse(min(hd$pval.exposure) < 5e-6, "Strong_cis_5e-6", "Nominal_cis_5e-4_Fgt10")),
               Outcome         = ol,
-              Method          = method,
-              N_cis_SNPs      = nsnp,
               Lead_cis_SNP    = hd$SNP[which.min(hd$pval.exposure)],
               Lead_eQTL_P     = min(hd$pval.exposure),
               Mean_F_Stat     = mean((hd$beta.exposure / hd$se.exposure)^2),
-              Beta_cis_MR     = b,
-              SE_cis_MR       = se,
-              CI95_Low        = b - 1.96 * se,
-              CI95_High       = b + 1.96 * se,
-              P_Value         = pval,
+              CI95_Low        = Beta_cis_MR - 1.96 * SE_cis_MR,
+              CI95_High       = Beta_cis_MR + 1.96 * SE_cis_MR,
               Tag_Proxy_Used  = any(hd$Proxy_Rescued)
-            ))()
+            ) |>
+            select(LD_Clump_Mode, eQTL_Tissue, Target_Gene, Instrument_Tier, Outcome, Method, N_cis_SNPs, Lead_cis_SNP, Lead_eQTL_P, Mean_F_Stat, Beta_cis_MR, SE_cis_MR, CI95_Low, CI95_High, P_Value, Tag_Proxy_Used))()
       ), outcome_targets_tau$Key, outcome_targets_tau$Label)))())()
 )
 
-cis_eqtl_mr_tbl <- bind_rows(lapply(unique(gtex_cis_all$Tissue), run_cis_eqtl_mr_tissue)) |>
+cis_eqtl_strict <- bind_rows(lapply(unique(gtex_cis_all$Tissue), function(t) run_cis_eqtl_mr_mode(t, 0.001, "Strict_Independent_r2_0.001"))) |>
   mutate(FDR_q = if (n() > 0) p.adjust(P_Value, method = "BH") else numeric(0))
+cis_eqtl_ldadj  <- bind_rows(lapply(unique(gtex_cis_all$Tissue), function(t) run_cis_eqtl_mr_mode(t, 0.1,   "LD_Adjusted_Correl_r2_0.1"))) |>
+  mutate(FDR_q = if (n() > 0) p.adjust(P_Value, method = "BH") else numeric(0))
+
+cis_eqtl_mr_tbl <- bind_rows(cis_eqtl_strict, cis_eqtl_ldadj)
 fwrite(cis_eqtl_mr_tbl, "02_results_tables/Table_SLC6A6_cis_eQTL_MR.csv")
 
 # ==============================================================================
@@ -2109,6 +2370,7 @@ coloc_runs_all <- list(
   run_any_coloc(filter(gtex_cis_all, Tissue == "Skin_Sun_Exposed",     pos >= 14302564, pos <= 14589349), "GTEx_Skin_SunExposed_eQTL",    "SLC6A6",  "HRV_lnRMSSD_UKB",    "HRV_lnRMSSD"),
   run_any_coloc(filter(gtex_cis_all, Tissue == "Skin_Sun_Exposed",     pos >= 14302564, pos <= 14589349), "GTEx_Skin_SunExposed_eQTL",    "SLC6A6",  "ebi-a-GCST90013987", "Urine_Creatinine"),
   run_any_coloc(filter(gtex_cis_all, Tissue == "Skin_Not_Sun_Exposed", pos >= 14302564, pos <= 14589349), "GTEx_Skin_Suprapubic_eQTL",    "SLC6A6",  "HRV_lnRMSSD_UKB",    "HRV_lnRMSSD"),
+  run_any_coloc(filter(gtex_cis_all, Tissue == "Skin_Not_Sun_Exposed", pos >= 14302564, pos <= 14589349), "GTEx_Skin_Suprapubic_eQTL",    "SLC6A6",  "ebi-a-GCST90013987", "Urine_Creatinine"),
   run_any_coloc(filter(gtex_cis_all, Tissue == "Whole_Blood",          pos >= 14302564, pos <= 14589349), "GTEx_Whole_Blood_eQTL",        "SLC6A6",  "HRV_lnRMSSD_UKB",    "HRV_lnRMSSD"),
   run_any_coloc(filter(gtex_cis_all, Tissue == "Whole_Blood",          pos >= 14302564, pos <= 14589349), "GTEx_Whole_Blood_eQTL",        "SLC6A6",  "ebi-a-GCST90013987", "Urine_Creatinine"),
   run_any_coloc(filter(gtex_cis_all, Tissue == "Skeletal_Muscle",      pos >= 14302564, pos <= 14589349), "GTEx_Skeletal_Muscle_eQTL",    "SLC6A6",  "HRV_lnRMSSD_UKB",    "HRV_lnRMSSD"),
@@ -2124,16 +2386,9 @@ coloc_locus_pvals <- bind_rows(lapply(coloc_runs_all, `[[`, "locus"))
 
 fwrite(coloc_summary_tbl, "02_results_tables/Coloc_SLC6A6_SLC6A13_Summary.csv")
 fwrite(coloc_locus_pvals, "01_clean_data/coloc_locus_regional_pvals.csv")
-message("[04_mr_mvmr_coloc v3] Completed oriented 2SMR, collider-free 4-exposure MVMR, GTEx SLC6A6 cis-eQTL MR, and full PP.H0..H4 colocalization.")
+message("[04_mr_mvmr_coloc v4] Completed oriented 2SMR (0 NAs), Burgess 2016 overlap audit, 4-Exp & 3-Exp MVMR (IVW/Median/Egger/Lasso), strict + LD-adjusted GTEx SLC6A6 cis-eQTL MR, and exact-EAF PP.H0..H4 colocalization.")
 
 report_stage_outputs("Stage_04_MR_MVMR_Coloc")
-sync_results_to_drive("Stage_04")
 
-# ==============================================================================
-# [BOTTOM] Copy 01_clean_data/ & 02_results_tables/ Back to Google Drive & Audit
-# Style: Flat linear execution (ZERO curly braces)
-# ==============================================================================
 
-report_stage_outputs("ALL_STAGES_00_TO_04_FINAL")
-sync_results_to_drive("FINAL_COMPLETE")
-
+sync_results_to_drive("ALL_STAGES_00_TO_04_V4")

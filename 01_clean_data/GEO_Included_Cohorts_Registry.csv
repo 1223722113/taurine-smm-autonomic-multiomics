@@ -1,7 +1,7 @@
 GSE_ID,Reference,Tissue,Platform,Primary_Modality,Hygiene_Exclusion
 GSE107934,"Dickinson et al., 2018 (J Appl Physiol)",Vastus_Lateralis,Illumina_HiSeq_GRCh38_RNAseq,Aerobic_vs_Resistance_Crossover,Separated AE vs RE arms & 1h vs 4h biopsies
 GSE120862,"Popov et al., 2019 (AJP Endocrinol Metab)",Vastus_Lateralis,Illumina_HiSeq_GRCh38_RNAseq,Aerobic_1Leg_Acute_and_8wk_Endurance,Excluded non-exercised control leg (NE) & trained-acute bouts
-GSE117070,"HERITAGE Family Study (Clarke et al., 2019)",Vastus_Lateralis,Affymetrix_HG_U133_Plus_2_GPL570,Chronic_20wk_Endurance_HERITAGE,Corrected tissue to Vastus Lateralis (not Whole Blood)
-GSE28422,"Raue et al., 2012 (J Appl Physiol)",Vastus_Lateralis,Affymetrix_HG_U133_Plus_2_GPL570,Resistance_Young_18to30yr_Comparator,Excluded octogenarian Old (>=80 yr) arm; isolated Resistance comparator
-GSE28498,Buttner/Sakamoto WBC Exercise Study,Circulating_Leukocytes,Affymetrix_HuGene_1_0_ST_GPL6244,Acute_Treadmill_Endurance_WBC,Retained exact 1:1 paired t0 vs t1 athlete WBC samples
-GSE111552,Tonevitsky/PBMC Endurance Training Study,Circulating_Leukocytes,Affymetrix_HTA_2_0_GPL17586,Chronic_Endurance_Training_PBMC,Retained exact 1:1 paired Pa baseline vs Pb post-training PBMCs
+GSE117070,"HERITAGE Study (Clarke et al., 2017; Takeshita et al., 2021)",Vastus_Lateralis,Affymetrix_HG_U133_Plus_2_GPL570,Chronic_20wk_Endurance_HERITAGE,Verified Vastus Lateralis HERITAGE 20-wk aerobic cohort (not Whole Blood)
+GSE28422,"Raue et al., 2012 (J Appl Physiol)",Vastus_Lateralis,Affymetrix_HG_U133_Plus_2_GPL570,Resistance_Young_18to30yr_Comparator,Excluded octogenarian Old (>=80 yr) arm; isolated Young Resistance comparator
+GSE28498,"Sakharov et al., 2012 (Eur J Appl Physiol)",Circulating_Leukocytes,Affymetrix_HuGene_1_0_ST_GPL6244,Acute_Treadmill_Endurance_WBC,Retained exact 1:1 paired t0 vs t1 athlete WBC samples (N=19 pairs)
+GSE111552,Silva & Pereira (GEO GSE111552; PBMC 18-wk Endurance),Circulating_Leukocytes,Affymetrix_HTA_2_0_GPL17586,Chronic_18wk_Endurance_Training_PBMC,"Retained exact 1:1 paired Pa baseline vs Pb post-18wk PBMC samples (N=16 pairs, age 19-30 yr)"

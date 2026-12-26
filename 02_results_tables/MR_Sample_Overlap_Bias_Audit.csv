@@ -1,11 +1,11 @@
-Exposure_Key,outcome,Exposure_Cohort,Outcome_Cohort,nsnp,Mean_F_Stat,Total_R2_Pct,Max_Sample_Overlap_Pct,Approx_Rel_Bias_Pct_1_div_F,Expected_Type1_Err_Alpha05
-Circulating_Taurine,HRV_lnRMSSD,"CLSA_Canada_EUR (N=8,219)",UK_Biobank_EUR,16,21.5197114653048,4.17822620175517,0,0,0.05
-Circulating_Taurine,HRV_lnSDNN,"CLSA_Canada_EUR (N=8,219)",UK_Biobank_EUR,16,21.5197114653048,4.17822620175517,0,0,0.05
-Circulating_Taurine,HRV_HF_pvRSA,"CLSA_Canada_EUR (N=8,219)","VgHRV_Consortium_EUR (N=53,174)",4,23.199175036977,1.12586621044385,0,0,0.05
-Circulating_Taurine,PostEx_HRR60,"CLSA_Canada_EUR (N=8,219)",UK_Biobank_EUR,15,21.3037548081775,3.87788916936446,0,0,0.05
-Circulating_Taurine,Urine_Creatinine,"CLSA_Canada_EUR (N=8,219)",UK_Biobank_EUR,16,21.5197114653048,4.17822620175517,0,0,0.05
-Circulating_Taurine,Urine_Sodium,"CLSA_Canada_EUR (N=8,219)",UK_Biobank_EUR,16,21.5197114653048,4.17822620175517,0,0,0.05
-Circulating_Taurine,Urine_Potassium,"CLSA_Canada_EUR (N=8,219)",UK_Biobank_EUR,16,21.5197114653048,4.17822620175517,0,0,0.05
-ALM_SMM,Urine_Creatinine,"UK_Biobank_EUR (N=450,243)",UK_Biobank_EUR,651,98.0886334296578,14.1759471329438,88.1,0.898,0.0532
-ALM_SMM,Urine_Sodium,"UK_Biobank_EUR (N=450,243)",UK_Biobank_EUR,651,98.0886334296578,14.1759471329438,88.1,0.898,0.0532
-ALM_SMM,Urine_Potassium,"UK_Biobank_EUR (N=450,243)",UK_Biobank_EUR,651,98.0886334296578,14.1759471329438,88.1,0.898,0.0532
+Exposure_Key,outcome,Exposure_Cohort,Outcome_Cohort,nsnp,Mean_F_Stat,Total_R2_Pct,Max_Sample_Overlap_Pct,Burgess2016_Rel_Bias_Pct,Burgess2016_Bias_Per_SD_Confound
+Circulating_Taurine,HRV_lnRMSSD,"CLSA_Canada_EUR (N=8,219)",UK_Biobank_EUR,16,21.5197114653048,4.17822620175517,0,0,0
+Circulating_Taurine,HRV_lnSDNN,"CLSA_Canada_EUR (N=8,219)",UK_Biobank_EUR,16,21.5197114653048,4.17822620175517,0,0,0
+Circulating_Taurine,HRV_HF_pvRSA,"CLSA_Canada_EUR (N=8,219)","VgHRV_Consortium_EUR (N=53,174)",4,23.199175036977,1.12586621044385,0,0,0
+Circulating_Taurine,PostEx_HRR60,"CLSA_Canada_EUR (N=8,219)",UK_Biobank_EUR,15,21.3037548081775,3.87788916936446,0,0,0
+Circulating_Taurine,Urine_Creatinine,"CLSA_Canada_EUR (N=8,219)",UK_Biobank_EUR,16,21.5197114653048,4.17822620175517,0,0,0
+Circulating_Taurine,Urine_Sodium,"CLSA_Canada_EUR (N=8,219)",UK_Biobank_EUR,16,21.5197114653048,4.17822620175517,0,0,0
+Circulating_Taurine,Urine_Potassium,"CLSA_Canada_EUR (N=8,219)",UK_Biobank_EUR,16,21.5197114653048,4.17822620175517,0,0,0
+ALM_SMM,Urine_Creatinine,"UK_Biobank_EUR (N=450,243)",UK_Biobank_EUR,651,98.0886334296578,14.1759471329438,88.1,0.898,0.00898
+ALM_SMM,Urine_Sodium,"UK_Biobank_EUR (N=450,243)",UK_Biobank_EUR,651,98.0886334296578,14.1759471329438,88.1,0.898,0.00898
+ALM_SMM,Urine_Potassium,"UK_Biobank_EUR (N=450,243)",UK_Biobank_EUR,651,98.0886334296578,14.1759471329438,88.1,0.898,0.00898

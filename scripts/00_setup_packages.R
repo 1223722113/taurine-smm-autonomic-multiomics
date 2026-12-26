@@ -1,5 +1,5 @@
 # ==============================================================================
-# Script: 00_setup_packages.R (v3 Peer-Review Audited - Colab & Local Accelerated)
+# Script: 00_setup_packages.R (v4 Forensic-Audit Rebuilt - Colab & Local Accelerated)
 # Purpose: Project directory initialization & one-click CRAN/Bioc/GitHub setup
 # Style: Flat linear execution (ZERO curly braces for interactive R console)
 # ==============================================================================
@@ -31,7 +31,8 @@ proj_dirs <- c(
   "00_raw_data/gtex_eqtl",
   "01_clean_data",
   "02_results_tables",
-  "03_figures"
+  "03_figures",
+  "04_manuscript"
 )
 invisible(lapply(proj_dirs, dir.create, showWarnings = FALSE, recursive = TRUE))
 
@@ -45,7 +46,7 @@ missing_cran <- setdiff(cran_pkgs, rownames(installed.packages()))
 if (length(missing_cran) > 0) install.packages(missing_cran, dependencies = NA, Ncpus = ncpus_use)
 
 bioc_pkgs <- c(
-  "GEOquery", "Biobase", "limma", "edgeR", "sva", "GSVA",
+  "GEOquery", "Biobase", "limma", "edgeR", "sva", "GSVA", "GSEABase",
   "clusterProfiler", "ReactomePA", "org.Hs.eg.db", "AnnotationDbi",
   "hugene10sttranscriptcluster.db", "hta20transcriptcluster.db"
 )
@@ -67,4 +68,4 @@ still_missing <- setdiff(all_required, rownames(installed.packages()))
 if (length(still_missing) > 0) stop("Missing required packages after installation: ", paste(still_missing, collapse = ", "))
 
 writeLines(capture.output(sessionInfo()), "02_results_tables/R_session_info.txt")
-message("[00_setup_packages v3] All ", length(all_required), " packages verified and directory tree initialized.")
+message("[00_setup_packages v4] All ", length(all_required), " packages verified and directory tree initialized.")

@@ -1,148 +1,442 @@
 Gene,Cell_Type,nTPM,Log2_nTPM,Module
+ADRB1,b-cells,1,1,Ca2_Handling_Vagal_Autonomic
 ADRB1,basal keratinocytes,0.3,0.37851162325373,Ca2_Handling_Vagal_Autonomic
 ADRB1,cardiomyocytes,35.9,5.20554891117303,Ca2_Handling_Vagal_Autonomic
+ADRB1,distal convoluted tubule cells,0.2,0.263034405833794,Ca2_Handling_Vagal_Autonomic
+ADRB1,fibro-adipogenic progenitors,0.9,0.925999418556223,Ca2_Handling_Vagal_Autonomic
 ADRB1,fibroblasts,1.9,1.53605290024021,Ca2_Handling_Vagal_Autonomic
 ADRB1,hepatocytes,0.3,0.37851162325373,Ca2_Handling_Vagal_Autonomic
+ADRB1,loop of henle epithelial cells,1.3,1.20163386116965,Ca2_Handling_Vagal_Autonomic
 ADRB1,macrophages,3.5,2.16992500144231,Ca2_Handling_Vagal_Autonomic
+ADRB1,monocytes,0.7,0.765534746362977,Ca2_Handling_Vagal_Autonomic
+ADRB1,myonuclei,0.2,0.263034405833794,Ca2_Handling_Vagal_Autonomic
+ADRB1,myosatellite cells,0.2,0.263034405833794,Ca2_Handling_Vagal_Autonomic
+ADRB1,neutrophils,0.9,0.925999418556223,Ca2_Handling_Vagal_Autonomic
+ADRB1,podocytes,0,0,Ca2_Handling_Vagal_Autonomic
+ADRB1,proximal tubule cells,0.1,0.137503523749935,Ca2_Handling_Vagal_Autonomic
+ADRB1,renal collecting duct intercalated cells,6.9,2.98185265328974,Ca2_Handling_Vagal_Autonomic
+ADRB1,renal collecting duct principal cells,0.1,0.137503523749935,Ca2_Handling_Vagal_Autonomic
 ADRB1,smooth muscle cells,0.1,0.137503523749935,Ca2_Handling_Vagal_Autonomic
 ADRB1,suprabasal keratinocytes,0,0,Ca2_Handling_Vagal_Autonomic
+ADRB1,t-cells,3.4,2.13750352374994,Ca2_Handling_Vagal_Autonomic
+ADRB1,vascular endothelial cells,16.8,4.15380533607904,Ca2_Handling_Vagal_Autonomic
+AQP1,b-cells,1.6,1.37851162325373,Osmosensing_Water_Ion_Transport
 AQP1,basal keratinocytes,3.1,2.03562390973072,Osmosensing_Water_Ion_Transport
 AQP1,cardiomyocytes,5.9,2.78659636189081,Osmosensing_Water_Ion_Transport
+AQP1,distal convoluted tubule cells,10.1,3.47248777146274,Osmosensing_Water_Ion_Transport
+AQP1,fibro-adipogenic progenitors,9.3,3.36457243229586,Osmosensing_Water_Ion_Transport
 AQP1,fibroblasts,37.7,5.27426166125705,Osmosensing_Water_Ion_Transport
 AQP1,hepatocytes,0.6,0.678071905112638,Osmosensing_Water_Ion_Transport
+AQP1,loop of henle epithelial cells,35.5,5.18982455888002,Osmosensing_Water_Ion_Transport
 AQP1,macrophages,4.1,2.35049724708413,Osmosensing_Water_Ion_Transport
+AQP1,monocytes,2.4,1.76553474636298,Osmosensing_Water_Ion_Transport
+AQP1,myonuclei,0.3,0.37851162325373,Osmosensing_Water_Ion_Transport
+AQP1,myosatellite cells,1.3,1.20163386116965,Osmosensing_Water_Ion_Transport
+AQP1,neutrophils,2.8,1.92599941855622,Osmosensing_Water_Ion_Transport
+AQP1,podocytes,20,4.39231742277876,Osmosensing_Water_Ion_Transport
+AQP1,proximal tubule cells,106.5,6.74819284958946,Osmosensing_Water_Ion_Transport
+AQP1,renal collecting duct intercalated cells,11.3,3.62058641045188,Osmosensing_Water_Ion_Transport
+AQP1,renal collecting duct principal cells,9.8,3.43295940727611,Osmosensing_Water_Ion_Transport
 AQP1,smooth muscle cells,145.4,7.19377174339668,Osmosensing_Water_Ion_Transport
 AQP1,suprabasal keratinocytes,3.7,2.23266075679028,Osmosensing_Water_Ion_Transport
+AQP1,t-cells,3.5,2.16992500144231,Osmosensing_Water_Ion_Transport
+AQP1,vascular endothelial cells,749.4,9.55151601762801,Osmosensing_Water_Ion_Transport
+AQP2,b-cells,0.8,0.84799690655495,Osmosensing_Water_Ion_Transport
 AQP2,basal keratinocytes,0,0,Osmosensing_Water_Ion_Transport
 AQP2,cardiomyocytes,0,0,Osmosensing_Water_Ion_Transport
+AQP2,distal convoluted tubule cells,13.6,3.86789646399266,Osmosensing_Water_Ion_Transport
+AQP2,fibro-adipogenic progenitors,0.1,0.137503523749935,Osmosensing_Water_Ion_Transport
 AQP2,fibroblasts,7.9,3.15380533607904,Osmosensing_Water_Ion_Transport
 AQP2,hepatocytes,0,0,Osmosensing_Water_Ion_Transport
+AQP2,loop of henle epithelial cells,83.1,6.39403389536778,Osmosensing_Water_Ion_Transport
 AQP2,macrophages,6.4,2.88752527074159,Osmosensing_Water_Ion_Transport
+AQP2,monocytes,0,0,Osmosensing_Water_Ion_Transport
+AQP2,myonuclei,0,0,Osmosensing_Water_Ion_Transport
+AQP2,myosatellite cells,0,0,Osmosensing_Water_Ion_Transport
+AQP2,neutrophils,0,0,Osmosensing_Water_Ion_Transport
+AQP2,podocytes,20.6,4.43295940727611,Osmosensing_Water_Ion_Transport
+AQP2,proximal tubule cells,23.1,4.5909612413426,Osmosensing_Water_Ion_Transport
+AQP2,renal collecting duct intercalated cells,76.8,6.28169825009883,Osmosensing_Water_Ion_Transport
+AQP2,renal collecting duct principal cells,1036.8,10.0193127256514,Osmosensing_Water_Ion_Transport
 AQP2,smooth muscle cells,0,0,Osmosensing_Water_Ion_Transport
 AQP2,suprabasal keratinocytes,0,0,Osmosensing_Water_Ion_Transport
+AQP2,t-cells,3.7,2.23266075679028,Osmosensing_Water_Ion_Transport
+AQP2,vascular endothelial cells,4.5,2.4594316186373,Osmosensing_Water_Ion_Transport
+AQP3,b-cells,17.3,4.19377174339668,Osmosensing_Water_Ion_Transport
 AQP3,basal keratinocytes,1660.8,10.6985310468121,Osmosensing_Water_Ion_Transport
 AQP3,cardiomyocytes,0.8,0.84799690655495,Osmosensing_Water_Ion_Transport
+AQP3,distal convoluted tubule cells,3.8,2.26303440583379,Osmosensing_Water_Ion_Transport
+AQP3,fibro-adipogenic progenitors,0.6,0.678071905112638,Osmosensing_Water_Ion_Transport
 AQP3,fibroblasts,25.3,4.71699089440494,Osmosensing_Water_Ion_Transport
 AQP3,hepatocytes,160.3,7.33360262826828,Osmosensing_Water_Ion_Transport
+AQP3,loop of henle epithelial cells,19.5,4.35755200461808,Osmosensing_Water_Ion_Transport
 AQP3,macrophages,20.1,4.39917109381982,Osmosensing_Water_Ion_Transport
+AQP3,monocytes,4.4,2.43295940727611,Osmosensing_Water_Ion_Transport
+AQP3,myonuclei,0.2,0.263034405833794,Osmosensing_Water_Ion_Transport
+AQP3,myosatellite cells,15.4,4.03562390973072,Osmosensing_Water_Ion_Transport
+AQP3,neutrophils,13.1,3.81762325751143,Osmosensing_Water_Ion_Transport
+AQP3,podocytes,5.8,2.76553474636298,Osmosensing_Water_Ion_Transport
+AQP3,proximal tubule cells,11.3,3.62058641045188,Osmosensing_Water_Ion_Transport
+AQP3,renal collecting duct intercalated cells,32.4,5.06177619758669,Osmosensing_Water_Ion_Transport
+AQP3,renal collecting duct principal cells,181.4,7.51096191927738,Osmosensing_Water_Ion_Transport
 AQP3,smooth muscle cells,5.7,2.74416109557041,Osmosensing_Water_Ion_Transport
 AQP3,suprabasal keratinocytes,2353.1,11.2009598906968,Osmosensing_Water_Ion_Transport
+AQP3,t-cells,58.5,5.89481776330794,Osmosensing_Water_Ion_Transport
+AQP3,vascular endothelial cells,24,4.64385618977472,Osmosensing_Water_Ion_Transport
+AQP4,b-cells,0.1,0.137503523749935,Osmosensing_Water_Ion_Transport
 AQP4,basal keratinocytes,0,0,Osmosensing_Water_Ion_Transport
 AQP4,cardiomyocytes,8.5,3.24792751344359,Osmosensing_Water_Ion_Transport
+AQP4,distal convoluted tubule cells,0.2,0.263034405833794,Osmosensing_Water_Ion_Transport
+AQP4,fibro-adipogenic progenitors,1.1,1.0703893278914,Osmosensing_Water_Ion_Transport
 AQP4,fibroblasts,0.4,0.485426827170242,Osmosensing_Water_Ion_Transport
 AQP4,hepatocytes,0.9,0.925999418556223,Osmosensing_Water_Ion_Transport
+AQP4,loop of henle epithelial cells,1.9,1.53605290024021,Osmosensing_Water_Ion_Transport
 AQP4,macrophages,0.4,0.485426827170242,Osmosensing_Water_Ion_Transport
+AQP4,monocytes,0.2,0.263034405833794,Osmosensing_Water_Ion_Transport
+AQP4,myonuclei,56.5,5.84549005094438,Osmosensing_Water_Ion_Transport
+AQP4,myosatellite cells,0.2,0.263034405833794,Osmosensing_Water_Ion_Transport
+AQP4,neutrophils,1,1,Osmosensing_Water_Ion_Transport
+AQP4,podocytes,0.2,0.263034405833794,Osmosensing_Water_Ion_Transport
+AQP4,proximal tubule cells,0.4,0.485426827170242,Osmosensing_Water_Ion_Transport
+AQP4,renal collecting duct intercalated cells,0.2,0.263034405833794,Osmosensing_Water_Ion_Transport
+AQP4,renal collecting duct principal cells,0.2,0.263034405833794,Osmosensing_Water_Ion_Transport
 AQP4,smooth muscle cells,1.1,1.0703893278914,Osmosensing_Water_Ion_Transport
 AQP4,suprabasal keratinocytes,0,0,Osmosensing_Water_Ion_Transport
+AQP4,t-cells,0.5,0.584962500721156,Osmosensing_Water_Ion_Transport
+AQP4,vascular endothelial cells,0.7,0.765534746362977,Osmosensing_Water_Ion_Transport
+AQP5,b-cells,3.3,2.10433665981474,Osmosensing_Water_Ion_Transport
 AQP5,basal keratinocytes,0,0,Osmosensing_Water_Ion_Transport
 AQP5,cardiomyocytes,0,0,Osmosensing_Water_Ion_Transport
+AQP5,distal convoluted tubule cells,0,0,Osmosensing_Water_Ion_Transport
+AQP5,fibro-adipogenic progenitors,0.1,0.137503523749935,Osmosensing_Water_Ion_Transport
 AQP5,fibroblasts,2.3,1.72246602447109,Osmosensing_Water_Ion_Transport
 AQP5,hepatocytes,0,0,Osmosensing_Water_Ion_Transport
+AQP5,loop of henle epithelial cells,0.2,0.263034405833794,Osmosensing_Water_Ion_Transport
 AQP5,macrophages,1.2,1.13750352374994,Osmosensing_Water_Ion_Transport
+AQP5,monocytes,2.4,1.76553474636298,Osmosensing_Water_Ion_Transport
+AQP5,myonuclei,0,0,Osmosensing_Water_Ion_Transport
+AQP5,myosatellite cells,0,0,Osmosensing_Water_Ion_Transport
+AQP5,neutrophils,25,4.70043971814109,Osmosensing_Water_Ion_Transport
+AQP5,podocytes,0,0,Osmosensing_Water_Ion_Transport
+AQP5,proximal tubule cells,0,0,Osmosensing_Water_Ion_Transport
+AQP5,renal collecting duct intercalated cells,1.3,1.20163386116965,Osmosensing_Water_Ion_Transport
+AQP5,renal collecting duct principal cells,5.3,2.65535182861255,Osmosensing_Water_Ion_Transport
 AQP5,smooth muscle cells,0.7,0.765534746362977,Osmosensing_Water_Ion_Transport
 AQP5,suprabasal keratinocytes,0.1,0.137503523749935,Osmosensing_Water_Ion_Transport
+AQP5,t-cells,4,2.32192809488736,Osmosensing_Water_Ion_Transport
+AQP5,vascular endothelial cells,1.2,1.13750352374994,Osmosensing_Water_Ion_Transport
+ATP2A1,b-cells,8.2,3.20163386116965,Ca2_Handling_Vagal_Autonomic
 ATP2A1,basal keratinocytes,2,1.58496250072116,Ca2_Handling_Vagal_Autonomic
 ATP2A1,cardiomyocytes,0.9,0.925999418556223,Ca2_Handling_Vagal_Autonomic
+ATP2A1,distal convoluted tubule cells,9.1,3.33628338786443,Ca2_Handling_Vagal_Autonomic
+ATP2A1,fibro-adipogenic progenitors,8.3,3.21723071622067,Ca2_Handling_Vagal_Autonomic
 ATP2A1,fibroblasts,2.2,1.67807190511264,Ca2_Handling_Vagal_Autonomic
 ATP2A1,hepatocytes,1.3,1.20163386116965,Ca2_Handling_Vagal_Autonomic
+ATP2A1,loop of henle epithelial cells,9.9,3.44625622988956,Ca2_Handling_Vagal_Autonomic
 ATP2A1,macrophages,1.7,1.43295940727611,Ca2_Handling_Vagal_Autonomic
+ATP2A1,monocytes,1.4,1.26303440583379,Ca2_Handling_Vagal_Autonomic
+ATP2A1,myonuclei,452.8,8.82591279878498,Ca2_Handling_Vagal_Autonomic
+ATP2A1,myosatellite cells,7.8,3.13750352374994,Ca2_Handling_Vagal_Autonomic
+ATP2A1,neutrophils,2.4,1.76553474636298,Ca2_Handling_Vagal_Autonomic
+ATP2A1,podocytes,1.5,1.32192809488736,Ca2_Handling_Vagal_Autonomic
+ATP2A1,proximal tubule cells,3,2,Ca2_Handling_Vagal_Autonomic
+ATP2A1,renal collecting duct intercalated cells,5.7,2.74416109557041,Ca2_Handling_Vagal_Autonomic
+ATP2A1,renal collecting duct principal cells,11,3.58496250072116,Ca2_Handling_Vagal_Autonomic
 ATP2A1,smooth muscle cells,0.9,0.925999418556223,Ca2_Handling_Vagal_Autonomic
 ATP2A1,suprabasal keratinocytes,2.1,1.63226821549951,Ca2_Handling_Vagal_Autonomic
+ATP2A1,t-cells,2,1.58496250072116,Ca2_Handling_Vagal_Autonomic
+ATP2A1,vascular endothelial cells,3.2,2.0703893278914,Ca2_Handling_Vagal_Autonomic
+ATP2A2,b-cells,57.6,5.87282875953489,Ca2_Handling_Vagal_Autonomic
 ATP2A2,basal keratinocytes,185.8,7.5453506448223,Ca2_Handling_Vagal_Autonomic
 ATP2A2,cardiomyocytes,1285.6,10.3293478784593,Ca2_Handling_Vagal_Autonomic
+ATP2A2,distal convoluted tubule cells,114.1,6.84674402324487,Ca2_Handling_Vagal_Autonomic
+ATP2A2,fibro-adipogenic progenitors,90.6,6.51727569320958,Ca2_Handling_Vagal_Autonomic
 ATP2A2,fibroblasts,135.7,7.0948694327187,Ca2_Handling_Vagal_Autonomic
 ATP2A2,hepatocytes,196.8,7.62789861587175,Ca2_Handling_Vagal_Autonomic
+ATP2A2,loop of henle epithelial cells,111.1,6.80864246791806,Ca2_Handling_Vagal_Autonomic
 ATP2A2,macrophages,201.7,7.66320227857954,Ca2_Handling_Vagal_Autonomic
+ATP2A2,monocytes,201.6,7.66249036391378,Ca2_Handling_Vagal_Autonomic
+ATP2A2,myonuclei,3935.5,11.9426977628868,Ca2_Handling_Vagal_Autonomic
+ATP2A2,myosatellite cells,87.3,6.4643415327611,Ca2_Handling_Vagal_Autonomic
+ATP2A2,neutrophils,56.9,5.85549144310187,Ca2_Handling_Vagal_Autonomic
+ATP2A2,podocytes,117.5,6.88874324889826,Ca2_Handling_Vagal_Autonomic
+ATP2A2,proximal tubule cells,96.6,6.60880924267552,Ca2_Handling_Vagal_Autonomic
+ATP2A2,renal collecting duct intercalated cells,118.8,6.90448409790142,Ca2_Handling_Vagal_Autonomic
+ATP2A2,renal collecting duct principal cells,74.7,6.24222139509837,Ca2_Handling_Vagal_Autonomic
 ATP2A2,smooth muscle cells,332.7,8.38240787629496,Ca2_Handling_Vagal_Autonomic
 ATP2A2,suprabasal keratinocytes,182.7,7.52120781622399,Ca2_Handling_Vagal_Autonomic
+ATP2A2,t-cells,88.4,6.48220292629596,Ca2_Handling_Vagal_Autonomic
+ATP2A2,vascular endothelial cells,89.9,6.50620838930675,Ca2_Handling_Vagal_Autonomic
+CDO1,b-cells,1.3,1.20163386116965,Taurine_Transport_Synthesis
 CDO1,basal keratinocytes,0.8,0.84799690655495,Taurine_Transport_Synthesis
 CDO1,cardiomyocytes,2.1,1.63226821549951,Taurine_Transport_Synthesis
+CDO1,distal convoluted tubule cells,0,0,Taurine_Transport_Synthesis
+CDO1,fibro-adipogenic progenitors,26.5,4.78135971352466,Taurine_Transport_Synthesis
 CDO1,fibroblasts,44.9,5.52042224852645,Taurine_Transport_Synthesis
 CDO1,hepatocytes,232.7,7.86851392389546,Taurine_Transport_Synthesis
+CDO1,loop of henle epithelial cells,0.1,0.137503523749935,Taurine_Transport_Synthesis
 CDO1,macrophages,1.4,1.26303440583379,Taurine_Transport_Synthesis
+CDO1,monocytes,0.7,0.765534746362977,Taurine_Transport_Synthesis
+CDO1,myonuclei,0.1,0.137503523749935,Taurine_Transport_Synthesis
+CDO1,myosatellite cells,4.6,2.48542682717024,Taurine_Transport_Synthesis
+CDO1,neutrophils,0.6,0.678071905112638,Taurine_Transport_Synthesis
+CDO1,podocytes,0.2,0.263034405833794,Taurine_Transport_Synthesis
+CDO1,proximal tubule cells,0.2,0.263034405833794,Taurine_Transport_Synthesis
+CDO1,renal collecting duct intercalated cells,0,0,Taurine_Transport_Synthesis
+CDO1,renal collecting duct principal cells,0.3,0.37851162325373,Taurine_Transport_Synthesis
 CDO1,smooth muscle cells,6.6,2.92599941855622,Taurine_Transport_Synthesis
 CDO1,suprabasal keratinocytes,0.1,0.137503523749935,Taurine_Transport_Synthesis
+CDO1,t-cells,2.4,1.76553474636298,Taurine_Transport_Synthesis
+CDO1,vascular endothelial cells,5.8,2.76553474636298,Taurine_Transport_Synthesis
+CHRM2,b-cells,0.4,0.485426827170242,Ca2_Handling_Vagal_Autonomic
 CHRM2,basal keratinocytes,4.9,2.56071495447448,Ca2_Handling_Vagal_Autonomic
 CHRM2,cardiomyocytes,1086,10.0861362250273,Ca2_Handling_Vagal_Autonomic
+CHRM2,distal convoluted tubule cells,0.3,0.37851162325373,Ca2_Handling_Vagal_Autonomic
+CHRM2,fibro-adipogenic progenitors,7.1,3.01792190799726,Ca2_Handling_Vagal_Autonomic
 CHRM2,fibroblasts,6.8,2.96347412397489,Ca2_Handling_Vagal_Autonomic
 CHRM2,hepatocytes,0,0,Ca2_Handling_Vagal_Autonomic
+CHRM2,loop of henle epithelial cells,0.5,0.584962500721156,Ca2_Handling_Vagal_Autonomic
 CHRM2,macrophages,1.2,1.13750352374994,Ca2_Handling_Vagal_Autonomic
+CHRM2,monocytes,0.9,0.925999418556223,Ca2_Handling_Vagal_Autonomic
+CHRM2,myonuclei,0.1,0.137503523749935,Ca2_Handling_Vagal_Autonomic
+CHRM2,myosatellite cells,0,0,Ca2_Handling_Vagal_Autonomic
+CHRM2,neutrophils,0.7,0.765534746362977,Ca2_Handling_Vagal_Autonomic
+CHRM2,podocytes,0.2,0.263034405833794,Ca2_Handling_Vagal_Autonomic
+CHRM2,proximal tubule cells,0.7,0.765534746362977,Ca2_Handling_Vagal_Autonomic
+CHRM2,renal collecting duct intercalated cells,0.4,0.485426827170242,Ca2_Handling_Vagal_Autonomic
+CHRM2,renal collecting duct principal cells,1,1,Ca2_Handling_Vagal_Autonomic
 CHRM2,smooth muscle cells,103.9,6.71287086768991,Ca2_Handling_Vagal_Autonomic
 CHRM2,suprabasal keratinocytes,5.4,2.67807190511264,Ca2_Handling_Vagal_Autonomic
+CHRM2,t-cells,1.3,1.20163386116965,Ca2_Handling_Vagal_Autonomic
+CHRM2,vascular endothelial cells,2.9,1.96347412397489,Ca2_Handling_Vagal_Autonomic
+CSAD,b-cells,20.8,4.44625622988956,Taurine_Transport_Synthesis
 CSAD,basal keratinocytes,36.3,5.22110372536788,Taurine_Transport_Synthesis
 CSAD,cardiomyocytes,144.6,7.18586654531133,Taurine_Transport_Synthesis
+CSAD,distal convoluted tubule cells,96.7,6.61028665708102,Taurine_Transport_Synthesis
+CSAD,fibro-adipogenic progenitors,84.4,6.41616416473313,Taurine_Transport_Synthesis
 CSAD,fibroblasts,44.3,5.50143914515887,Taurine_Transport_Synthesis
 CSAD,hepatocytes,57.4,5.86789646399266,Taurine_Transport_Synthesis
+CSAD,loop of henle epithelial cells,72.7,6.20359271420771,Taurine_Transport_Synthesis
 CSAD,macrophages,24.4,4.6667565918848,Taurine_Transport_Synthesis
+CSAD,monocytes,27.4,4.82781902461732,Taurine_Transport_Synthesis
+CSAD,myonuclei,74.5,6.23840473932508,Taurine_Transport_Synthesis
+CSAD,myosatellite cells,43.7,5.48220292629596,Taurine_Transport_Synthesis
+CSAD,neutrophils,83,6.39231742277876,Taurine_Transport_Synthesis
+CSAD,podocytes,54.9,5.80477637795583,Taurine_Transport_Synthesis
+CSAD,proximal tubule cells,72.8,6.20554891117303,Taurine_Transport_Synthesis
+CSAD,renal collecting duct intercalated cells,55.8,5.82781902461732,Taurine_Transport_Synthesis
+CSAD,renal collecting duct principal cells,65.7,6.05961485629722,Taurine_Transport_Synthesis
 CSAD,smooth muscle cells,30.4,4.97269265400426,Taurine_Transport_Synthesis
 CSAD,suprabasal keratinocytes,35.1,5.17392693199981,Taurine_Transport_Synthesis
+CSAD,t-cells,25,4.70043971814109,Taurine_Transport_Synthesis
+CSAD,vascular endothelial cells,39.7,5.34695688937889,Taurine_Transport_Synthesis
+FMO1,b-cells,0.3,0.37851162325373,Taurine_Transport_Synthesis
 FMO1,basal keratinocytes,7.3,3.05311133645956,Taurine_Transport_Synthesis
 FMO1,cardiomyocytes,0.1,0.137503523749935,Taurine_Transport_Synthesis
+FMO1,distal convoluted tubule cells,2.8,1.92599941855622,Taurine_Transport_Synthesis
+FMO1,fibro-adipogenic progenitors,17.1,4.17791779219584,Taurine_Transport_Synthesis
 FMO1,fibroblasts,13.9,3.8972404255748,Taurine_Transport_Synthesis
 FMO1,hepatocytes,0.3,0.37851162325373,Taurine_Transport_Synthesis
+FMO1,loop of henle epithelial cells,1.9,1.53605290024021,Taurine_Transport_Synthesis
 FMO1,macrophages,0.3,0.37851162325373,Taurine_Transport_Synthesis
+FMO1,monocytes,0.4,0.485426827170242,Taurine_Transport_Synthesis
+FMO1,myonuclei,0,0,Taurine_Transport_Synthesis
+FMO1,myosatellite cells,0,0,Taurine_Transport_Synthesis
+FMO1,neutrophils,0,0,Taurine_Transport_Synthesis
+FMO1,podocytes,1.5,1.32192809488736,Taurine_Transport_Synthesis
+FMO1,proximal tubule cells,91.4,6.5298209465287,Taurine_Transport_Synthesis
+FMO1,renal collecting duct intercalated cells,2.7,1.88752527074159,Taurine_Transport_Synthesis
+FMO1,renal collecting duct principal cells,0.6,0.678071905112638,Taurine_Transport_Synthesis
 FMO1,smooth muscle cells,3.4,2.13750352374994,Taurine_Transport_Synthesis
 FMO1,suprabasal keratinocytes,3.7,2.23266075679028,Taurine_Transport_Synthesis
+FMO1,t-cells,0.4,0.485426827170242,Taurine_Transport_Synthesis
+FMO1,vascular endothelial cells,0.4,0.485426827170242,Taurine_Transport_Synthesis
+KCNJ3,b-cells,4.2,2.37851162325373,Ca2_Handling_Vagal_Autonomic
 KCNJ3,basal keratinocytes,1.3,1.20163386116965,Ca2_Handling_Vagal_Autonomic
 KCNJ3,cardiomyocytes,41.2,5.39917109381982,Ca2_Handling_Vagal_Autonomic
+KCNJ3,distal convoluted tubule cells,153.8,7.27426166125705,Ca2_Handling_Vagal_Autonomic
+KCNJ3,fibro-adipogenic progenitors,0.4,0.485426827170242,Ca2_Handling_Vagal_Autonomic
 KCNJ3,fibroblasts,2.3,1.72246602447109,Ca2_Handling_Vagal_Autonomic
 KCNJ3,hepatocytes,4.3,2.40599235967584,Ca2_Handling_Vagal_Autonomic
+KCNJ3,loop of henle epithelial cells,201.9,7.6646250548693,Ca2_Handling_Vagal_Autonomic
 KCNJ3,macrophages,1.2,1.13750352374994,Ca2_Handling_Vagal_Autonomic
+KCNJ3,monocytes,1,1,Ca2_Handling_Vagal_Autonomic
+KCNJ3,myonuclei,13.1,3.81762325751143,Ca2_Handling_Vagal_Autonomic
+KCNJ3,myosatellite cells,12.6,3.76553474636298,Ca2_Handling_Vagal_Autonomic
+KCNJ3,neutrophils,0.2,0.263034405833794,Ca2_Handling_Vagal_Autonomic
+KCNJ3,podocytes,16.1,4.09592441999854,Ca2_Handling_Vagal_Autonomic
+KCNJ3,proximal tubule cells,157.5,7.30833903013941,Ca2_Handling_Vagal_Autonomic
+KCNJ3,renal collecting duct intercalated cells,335.8,8.39574832817903,Ca2_Handling_Vagal_Autonomic
+KCNJ3,renal collecting duct principal cells,243.2,7.93191939010004,Ca2_Handling_Vagal_Autonomic
 KCNJ3,smooth muscle cells,10.6,3.53605290024021,Ca2_Handling_Vagal_Autonomic
 KCNJ3,suprabasal keratinocytes,2.1,1.63226821549951,Ca2_Handling_Vagal_Autonomic
+KCNJ3,t-cells,1.2,1.13750352374994,Ca2_Handling_Vagal_Autonomic
+KCNJ3,vascular endothelial cells,2.4,1.76553474636298,Ca2_Handling_Vagal_Autonomic
+KCNJ5,b-cells,0.1,0.137503523749935,Ca2_Handling_Vagal_Autonomic
 KCNJ5,basal keratinocytes,0.5,0.584962500721156,Ca2_Handling_Vagal_Autonomic
 KCNJ5,cardiomyocytes,13.8,3.88752527074159,Ca2_Handling_Vagal_Autonomic
+KCNJ5,distal convoluted tubule cells,0.5,0.584962500721156,Ca2_Handling_Vagal_Autonomic
+KCNJ5,fibro-adipogenic progenitors,1.4,1.26303440583379,Ca2_Handling_Vagal_Autonomic
 KCNJ5,fibroblasts,0.5,0.584962500721156,Ca2_Handling_Vagal_Autonomic
 KCNJ5,hepatocytes,0,0,Ca2_Handling_Vagal_Autonomic
+KCNJ5,loop of henle epithelial cells,11.6,3.65535182861255,Ca2_Handling_Vagal_Autonomic
 KCNJ5,macrophages,18.9,4.31469652565629,Ca2_Handling_Vagal_Autonomic
+KCNJ5,monocytes,0.6,0.678071905112638,Ca2_Handling_Vagal_Autonomic
+KCNJ5,myonuclei,0,0,Ca2_Handling_Vagal_Autonomic
+KCNJ5,myosatellite cells,0.5,0.584962500721156,Ca2_Handling_Vagal_Autonomic
+KCNJ5,neutrophils,0.8,0.84799690655495,Ca2_Handling_Vagal_Autonomic
+KCNJ5,podocytes,0.7,0.765534746362977,Ca2_Handling_Vagal_Autonomic
+KCNJ5,proximal tubule cells,0.3,0.37851162325373,Ca2_Handling_Vagal_Autonomic
+KCNJ5,renal collecting duct intercalated cells,0.8,0.84799690655495,Ca2_Handling_Vagal_Autonomic
+KCNJ5,renal collecting duct principal cells,2.7,1.88752527074159,Ca2_Handling_Vagal_Autonomic
 KCNJ5,smooth muscle cells,0.1,0.137503523749935,Ca2_Handling_Vagal_Autonomic
 KCNJ5,suprabasal keratinocytes,0.1,0.137503523749935,Ca2_Handling_Vagal_Autonomic
+KCNJ5,t-cells,0.2,0.263034405833794,Ca2_Handling_Vagal_Autonomic
+KCNJ5,vascular endothelial cells,3.6,2.20163386116965,Ca2_Handling_Vagal_Autonomic
+NFAT5,b-cells,313.4,8.29645740737124,Osmosensing_Water_Ion_Transport
 NFAT5,basal keratinocytes,356,8.4797802640291,Osmosensing_Water_Ion_Transport
 NFAT5,cardiomyocytes,290.8,8.18883607303053,Osmosensing_Water_Ion_Transport
+NFAT5,distal convoluted tubule cells,533,9.06069593168755,Osmosensing_Water_Ion_Transport
+NFAT5,fibro-adipogenic progenitors,475.7,8.89693781518231,Osmosensing_Water_Ion_Transport
 NFAT5,fibroblasts,313.2,8.29553937040683,Osmosensing_Water_Ion_Transport
 NFAT5,hepatocytes,108.4,6.7734689279052,Osmosensing_Water_Ion_Transport
+NFAT5,loop of henle epithelial cells,702.9,9.4592266758085,Osmosensing_Water_Ion_Transport
 NFAT5,macrophages,343.8,8.42961596420174,Osmosensing_Water_Ion_Transport
+NFAT5,monocytes,805.7,9.65588844570667,Osmosensing_Water_Ion_Transport
+NFAT5,myonuclei,706.1,9.46577044908396,Osmosensing_Water_Ion_Transport
+NFAT5,myosatellite cells,254.4,7.99661471481536,Osmosensing_Water_Ion_Transport
+NFAT5,neutrophils,1236,10.2726297849764,Osmosensing_Water_Ion_Transport
+NFAT5,podocytes,618.2,9.27426166125705,Osmosensing_Water_Ion_Transport
+NFAT5,proximal tubule cells,404.7,8.66426949231891,Osmosensing_Water_Ion_Transport
+NFAT5,renal collecting duct intercalated cells,989.1,9.95143043437934,Osmosensing_Water_Ion_Transport
+NFAT5,renal collecting duct principal cells,1420.9,10.4736042907044,Osmosensing_Water_Ion_Transport
 NFAT5,smooth muscle cells,364.5,8.51372759595244,Osmosensing_Water_Ion_Transport
 NFAT5,suprabasal keratinocytes,363.3,8.50898318485542,Osmosensing_Water_Ion_Transport
+NFAT5,t-cells,307.1,8.26725487215199,Osmosensing_Water_Ion_Transport
+NFAT5,vascular endothelial cells,424.3,8.7323370447384,Osmosensing_Water_Ion_Transport
+RYR1,b-cells,8.2,3.20163386116965,Ca2_Handling_Vagal_Autonomic
 RYR1,basal keratinocytes,20,4.39231742277876,Ca2_Handling_Vagal_Autonomic
 RYR1,cardiomyocytes,0.3,0.37851162325373,Ca2_Handling_Vagal_Autonomic
+RYR1,distal convoluted tubule cells,1.5,1.32192809488736,Ca2_Handling_Vagal_Autonomic
+RYR1,fibro-adipogenic progenitors,10.9,3.57288966842058,Ca2_Handling_Vagal_Autonomic
 RYR1,fibroblasts,2.2,1.67807190511264,Ca2_Handling_Vagal_Autonomic
 RYR1,hepatocytes,0.2,0.263034405833794,Ca2_Handling_Vagal_Autonomic
+RYR1,loop of henle epithelial cells,2.5,1.8073549220576,Ca2_Handling_Vagal_Autonomic
 RYR1,macrophages,75.8,6.26303440583379,Ca2_Handling_Vagal_Autonomic
+RYR1,monocytes,6.6,2.92599941855622,Ca2_Handling_Vagal_Autonomic
+RYR1,myonuclei,3222.7,11.6545017764652,Ca2_Handling_Vagal_Autonomic
+RYR1,myosatellite cells,53.4,5.76553474636298,Ca2_Handling_Vagal_Autonomic
+RYR1,neutrophils,4,2.32192809488736,Ca2_Handling_Vagal_Autonomic
+RYR1,podocytes,1.8,1.48542682717024,Ca2_Handling_Vagal_Autonomic
+RYR1,proximal tubule cells,1.5,1.32192809488736,Ca2_Handling_Vagal_Autonomic
+RYR1,renal collecting duct intercalated cells,1.3,1.20163386116965,Ca2_Handling_Vagal_Autonomic
+RYR1,renal collecting duct principal cells,1.3,1.20163386116965,Ca2_Handling_Vagal_Autonomic
 RYR1,smooth muscle cells,0.3,0.37851162325373,Ca2_Handling_Vagal_Autonomic
 RYR1,suprabasal keratinocytes,6.6,2.92599941855622,Ca2_Handling_Vagal_Autonomic
+RYR1,t-cells,7.3,3.05311133645956,Ca2_Handling_Vagal_Autonomic
+RYR1,vascular endothelial cells,2.6,1.84799690655495,Ca2_Handling_Vagal_Autonomic
+RYR2,b-cells,4.7,2.51096191927738,Ca2_Handling_Vagal_Autonomic
 RYR2,basal keratinocytes,7.2,3.03562390973072,Ca2_Handling_Vagal_Autonomic
 RYR2,cardiomyocytes,32615.6,14.9933187808883,Ca2_Handling_Vagal_Autonomic
+RYR2,distal convoluted tubule cells,27.3,4.82273014794452,Ca2_Handling_Vagal_Autonomic
+RYR2,fibro-adipogenic progenitors,17.5,4.20945336562895,Ca2_Handling_Vagal_Autonomic
 RYR2,fibroblasts,53.5,5.76818432477693,Ca2_Handling_Vagal_Autonomic
 RYR2,hepatocytes,0.1,0.137503523749935,Ca2_Handling_Vagal_Autonomic
+RYR2,loop of henle epithelial cells,9.8,3.43295940727611,Ca2_Handling_Vagal_Autonomic
 RYR2,macrophages,4.8,2.53605290024021,Ca2_Handling_Vagal_Autonomic
+RYR2,monocytes,2.6,1.84799690655495,Ca2_Handling_Vagal_Autonomic
+RYR2,myonuclei,32.7,5.0746766862945,Ca2_Handling_Vagal_Autonomic
+RYR2,myosatellite cells,5.4,2.67807190511264,Ca2_Handling_Vagal_Autonomic
+RYR2,neutrophils,3.4,2.13750352374994,Ca2_Handling_Vagal_Autonomic
+RYR2,podocytes,101.9,6.68509917200661,Ca2_Handling_Vagal_Autonomic
+RYR2,proximal tubule cells,15.5,4.04439411935845,Ca2_Handling_Vagal_Autonomic
+RYR2,renal collecting duct intercalated cells,5.2,2.63226821549951,Ca2_Handling_Vagal_Autonomic
+RYR2,renal collecting duct principal cells,4.6,2.48542682717024,Ca2_Handling_Vagal_Autonomic
 RYR2,smooth muscle cells,262.3,8.0405637111587,Ca2_Handling_Vagal_Autonomic
 RYR2,suprabasal keratinocytes,5.3,2.65535182861255,Ca2_Handling_Vagal_Autonomic
+RYR2,t-cells,14.9,3.99095486039699,Ca2_Handling_Vagal_Autonomic
+RYR2,vascular endothelial cells,25.2,4.71149490665009,Ca2_Handling_Vagal_Autonomic
+SLC12A1,b-cells,8.3,3.21723071622067,Osmosensing_Water_Ion_Transport
 SLC12A1,basal keratinocytes,0.7,0.765534746362977,Osmosensing_Water_Ion_Transport
 SLC12A1,cardiomyocytes,0.1,0.137503523749935,Osmosensing_Water_Ion_Transport
+SLC12A1,distal convoluted tubule cells,80.5,6.34872815423108,Osmosensing_Water_Ion_Transport
+SLC12A1,fibro-adipogenic progenitors,25.9,4.74953426766926,Osmosensing_Water_Ion_Transport
 SLC12A1,fibroblasts,8.7,3.27798474729977,Osmosensing_Water_Ion_Transport
 SLC12A1,hepatocytes,0.2,0.263034405833794,Osmosensing_Water_Ion_Transport
+SLC12A1,loop of henle epithelial cells,3142.7,11.6182478339498,Osmosensing_Water_Ion_Transport
 SLC12A1,macrophages,5,2.58496250072116,Osmosensing_Water_Ion_Transport
+SLC12A1,monocytes,0.2,0.263034405833794,Osmosensing_Water_Ion_Transport
+SLC12A1,myonuclei,0.9,0.925999418556223,Osmosensing_Water_Ion_Transport
+SLC12A1,myosatellite cells,5.9,2.78659636189081,Osmosensing_Water_Ion_Transport
+SLC12A1,neutrophils,1.7,1.43295940727611,Osmosensing_Water_Ion_Transport
+SLC12A1,podocytes,85,6.4262647547021,Osmosensing_Water_Ion_Transport
+SLC12A1,proximal tubule cells,86.5,6.45121111183233,Osmosensing_Water_Ion_Transport
+SLC12A1,renal collecting duct intercalated cells,104.9,6.72655877910497,Osmosensing_Water_Ion_Transport
+SLC12A1,renal collecting duct principal cells,66.5,6.07681559705083,Osmosensing_Water_Ion_Transport
 SLC12A1,smooth muscle cells,0.4,0.485426827170242,Osmosensing_Water_Ion_Transport
 SLC12A1,suprabasal keratinocytes,1.2,1.13750352374994,Osmosensing_Water_Ion_Transport
+SLC12A1,t-cells,4.9,2.56071495447448,Osmosensing_Water_Ion_Transport
+SLC12A1,vascular endothelial cells,6.6,2.92599941855622,Osmosensing_Water_Ion_Transport
+SLC12A2,b-cells,87.2,6.46270675067016,Osmosensing_Water_Ion_Transport
 SLC12A2,basal keratinocytes,52.1,5.73063995591679,Osmosensing_Water_Ion_Transport
 SLC12A2,cardiomyocytes,70.2,6.15380533607904,Osmosensing_Water_Ion_Transport
+SLC12A2,distal convoluted tubule cells,122.9,6.95303237725324,Osmosensing_Water_Ion_Transport
+SLC12A2,fibro-adipogenic progenitors,27,4.8073549220576,Osmosensing_Water_Ion_Transport
 SLC12A2,fibroblasts,77.5,6.29462074889163,Osmosensing_Water_Ion_Transport
 SLC12A2,hepatocytes,10.6,3.53605290024021,Osmosensing_Water_Ion_Transport
+SLC12A2,loop of henle epithelial cells,29.2,4.91647664443772,Osmosensing_Water_Ion_Transport
 SLC12A2,macrophages,30.2,4.96347412397489,Osmosensing_Water_Ion_Transport
+SLC12A2,monocytes,19.6,4.36457243229586,Osmosensing_Water_Ion_Transport
+SLC12A2,myonuclei,145.2,7.19179950106508,Osmosensing_Water_Ion_Transport
+SLC12A2,myosatellite cells,52.5,5.74146698640115,Osmosensing_Water_Ion_Transport
+SLC12A2,neutrophils,21.7,4.50462039240355,Osmosensing_Water_Ion_Transport
+SLC12A2,podocytes,20.6,4.43295940727611,Osmosensing_Water_Ion_Transport
+SLC12A2,proximal tubule cells,20.7,4.43962313755712,Osmosensing_Water_Ion_Transport
+SLC12A2,renal collecting duct intercalated cells,28.7,4.8923910259134,Osmosensing_Water_Ion_Transport
+SLC12A2,renal collecting duct principal cells,103.3,6.7045953476324,Osmosensing_Water_Ion_Transport
 SLC12A2,smooth muscle cells,39.3,5.33270793364061,Osmosensing_Water_Ion_Transport
 SLC12A2,suprabasal keratinocytes,38,5.28540221886225,Osmosensing_Water_Ion_Transport
+SLC12A2,t-cells,89,6.49185309632968,Osmosensing_Water_Ion_Transport
+SLC12A2,vascular endothelial cells,112.9,6.83162393682075,Osmosensing_Water_Ion_Transport
+SLC6A13,b-cells,3.5,2.16992500144231,Taurine_Transport_Synthesis
 SLC6A13,basal keratinocytes,0,0,Taurine_Transport_Synthesis
 SLC6A13,cardiomyocytes,16.7,4.14567745519564,Taurine_Transport_Synthesis
+SLC6A13,distal convoluted tubule cells,12.4,3.74416109557041,Taurine_Transport_Synthesis
+SLC6A13,fibro-adipogenic progenitors,0.5,0.584962500721156,Taurine_Transport_Synthesis
 SLC6A13,fibroblasts,18.4,4.27798474729977,Taurine_Transport_Synthesis
 SLC6A13,hepatocytes,39.1,5.32553033156756,Taurine_Transport_Synthesis
+SLC6A13,loop of henle epithelial cells,13.1,3.81762325751143,Taurine_Transport_Synthesis
 SLC6A13,macrophages,1.2,1.13750352374994,Taurine_Transport_Synthesis
+SLC6A13,monocytes,0.9,0.925999418556223,Taurine_Transport_Synthesis
+SLC6A13,myonuclei,3.6,2.20163386116965,Taurine_Transport_Synthesis
+SLC6A13,myosatellite cells,0,0,Taurine_Transport_Synthesis
+SLC6A13,neutrophils,1,1,Taurine_Transport_Synthesis
+SLC6A13,podocytes,12.4,3.74416109557041,Taurine_Transport_Synthesis
+SLC6A13,proximal tubule cells,430.9,8.75455350631966,Taurine_Transport_Synthesis
+SLC6A13,renal collecting duct intercalated cells,12.5,3.75488750216347,Taurine_Transport_Synthesis
+SLC6A13,renal collecting duct principal cells,11.3,3.62058641045188,Taurine_Transport_Synthesis
 SLC6A13,smooth muscle cells,0.2,0.263034405833794,Taurine_Transport_Synthesis
 SLC6A13,suprabasal keratinocytes,0.1,0.137503523749935,Taurine_Transport_Synthesis
+SLC6A13,t-cells,1.6,1.37851162325373,Taurine_Transport_Synthesis
+SLC6A13,vascular endothelial cells,0.8,0.84799690655495,Taurine_Transport_Synthesis
+SLC6A6,b-cells,36.5,5.22881869049588,Taurine_Transport_Synthesis
 SLC6A6,basal keratinocytes,75.3,6.25361115194717,Taurine_Transport_Synthesis
 SLC6A6,cardiomyocytes,47.8,5.60880924267552,Taurine_Transport_Synthesis
+SLC6A6,distal convoluted tubule cells,11.3,3.62058641045188,Taurine_Transport_Synthesis
+SLC6A6,fibro-adipogenic progenitors,17.6,4.21723071622067,Taurine_Transport_Synthesis
 SLC6A6,fibroblasts,26.4,4.77610398807317,Taurine_Transport_Synthesis
 SLC6A6,hepatocytes,0.2,0.263034405833794,Taurine_Transport_Synthesis
+SLC6A6,loop of henle epithelial cells,37.7,5.27426166125705,Taurine_Transport_Synthesis
 SLC6A6,macrophages,104.4,6.71973105674985,Taurine_Transport_Synthesis
+SLC6A6,monocytes,187.4,7.55765515472542,Taurine_Transport_Synthesis
+SLC6A6,myonuclei,52.6,5.74416109557041,Taurine_Transport_Synthesis
+SLC6A6,myosatellite cells,38.9,5.31831684133498,Taurine_Transport_Synthesis
+SLC6A6,neutrophils,783.9,9.61636504926433,Taurine_Transport_Synthesis
+SLC6A6,podocytes,108,6.76818432477693,Taurine_Transport_Synthesis
+SLC6A6,proximal tubule cells,82.2,6.37851162325373,Taurine_Transport_Synthesis
+SLC6A6,renal collecting duct intercalated cells,43.3,5.46923479366766,Taurine_Transport_Synthesis
+SLC6A6,renal collecting duct principal cells,38.9,5.31831684133498,Taurine_Transport_Synthesis
 SLC6A6,smooth muscle cells,51.4,5.71149490665009,Taurine_Transport_Synthesis
 SLC6A6,suprabasal keratinocytes,35,5.16992500144231,Taurine_Transport_Synthesis
+SLC6A6,t-cells,51.6,5.71699089440494,Taurine_Transport_Synthesis
+SLC6A6,vascular endothelial cells,56.1,5.83541884047548,Taurine_Transport_Synthesis
