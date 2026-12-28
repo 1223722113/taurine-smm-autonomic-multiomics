@@ -1,52 +1,48 @@
-# End-to-End Sports-Physiology Multi-Omics & Human Genetic Causality Pipeline (v5 Nature/Science 7-Figure Edition)
-## Taurine Transport (`SLC6A6`), Exercise Sarcolemmal Remodelling, and STROBE-MR Dissection of Autonomic & Athletic Hydration Paradoxes
+# Multi-Organ Single-Cell/Single-Nucleus Architecture of `SLC6A6`, Exercise-Induced Sarcolemmal Remodelling, and Human Genetic Dissection of Taurine, Autonomic Recovery, and Athletic Hydration Paradoxes (v6)
 
-### 1. Project Directory Tree
+## 1. Repository Structure
 ```text
 .
-├── README_Execution_Guide.md
-├── run_all_pipeline.R                     # Sequential R master runner (ZERO curly braces)
-├── Colab_Native_R_Stages_00_to_04.R       # Colab Native R runtime runner (ZERO curly braces)
-├── Colab_Native_R_Stages_00_to_04.ipynb   # Step-by-step Colab Native R notebook
-├── 00_raw_data/
-│   ├── gtex_hpa/                          # GTEx v8 median TPM & HPA v24 consensus tissue + single-cell nTPM
-│   ├── geo_bulk/                          # 6 curated paired human exercise cohorts (RNA-seq & microarrays)
-│   ├── geo_scrna/                         # 4-organ adult human snRNA-seq/scRNA-seq matrices
-│   ├── gtex_eqtl/                         # EBI eQTL Catalogue GTEx v8 SLC6A6 cis-eQTL slices (QTS000015)
-│   └── gwas_sumstats/                     # NHGRI-EBI GWAS Catalog harmonized summary statistics & 1000G EUR LD
-├── 01_clean_data/                         # Harmonized metadata, 8,845-gene 4 h volcano, snRNA UMAP & MR pairs
-├── 02_results_tables/                     # Publication tables (Tables 1-7, S1-S3), sensitivity & power audits
-├── 03_figures/                            # 7 Nature/Science-style multi-panel figures (36 sub-panels; PDF + 600-DPI PNG + LZW TIFF)
+├── README.md                          # Overview and methodological highlights
+├── README_Execution_Guide.md          # Step-by-step execution guide
+├── run_all_pipeline.R                 # Sequential R master runner (Stages 00–05)
+├── Colab_Native_R_Stages_00_to_04.R   # Colab Native R runtime flat script (Stages 00–04)
+├── Colab_Native_R_Stages_00_to_04.ipynb # Ready-to-run Google Colab Native R notebook
+├── 01_clean_data/                     # Harmonized metadata, MetaMEx timeline, volcano & MR summary pairs
+├── 02_results_tables/                 # Publication tables (Main Tables 1–8, Supplementary Tables S1–S7)
+├── 03_figures/                        # Seven multi-panel publication figures (PDF + 600-DPI PNG)
 └── scripts/
-    ├── 00_setup_packages.R
-    ├── 01_gtex_hpa_baseline.R
-    ├── 02_geo_paired_scrna_extract.R
-    ├── 03_lmm_gsva_network.R
-    ├── 04_mr_mvmr_coloc.R
-    ├── 05_publication_figures.R
-    ├── helper_csv_to_mtx.py
-    ├── helper_ebi_download.py
-    ├── helper_gwas_filter.py
-    └── helper_remote_tabix.py
+    ├── 00_setup_packages.R            # Package & Bioconductor environment setup (incl. harmony, MVMR)
+    ├── 01_gtex_hpa_baseline.R         # GTEx v8 (9 organs incl. Liver) & HPA v24 bulk/single-cell cross-validation
+    ├── 02_geo_paired_scrna_extract.R  # Full-scale Harmony 4-organ snRNA/scRNA atlas (77,293 post-QC cells/nuclei)
+    ├── 03_lmm_gsva_network.R          # edgeR/limma-voom, finite-sample t Hedges' g_z, MetaMEx replication, MYH7/MYH2 rmcorr, GSEA
+    ├── 04_mr_mvmr_coloc.R             # Symmetric 2SMR, eQTLGen/GTEx tiered cis-eQTL MR, 15-pair coloc, MVMR-Qhet & 0%-UKB MVMR
+    ├── 05_publication_figures.R       # Seven Nature/Science-style multi-panel figures (Figures 1–7)
+    ├── helper_csv_to_mtx.py           # Sparse matrix converter for single-cell expression tables
+    ├── helper_ebi_download.py         # Resumable downloader for EBI GWAS/eQTL resources
+    ├── helper_eqtlgen_fetch.py        # Streamed extractor for eQTLGen Phase I SLC6A6 cis-eQTLs
+    ├── helper_gwas_filter.py          # Streaming GRCh38 GWAS Catalog filter
+    └── helper_remote_tabix.py         # Remote tabix slicer for EBI eQTL Catalogue GTEx v8 cis windows
 ```
 
-### 2. Key v5 Methodological & Visual Highlights
-1. **Flat Linear R Style (Zero Curly Braces `{}`)**: Every `.R` script (`00`–`05`, `run_all_pipeline.R`, `Colab_Native_R_Stages_00_to_04.R`) contains strictly zero `{` or `}` characters for direct line-by-line interactive console execution.
-2. **GTEx v8 + HPA v24 Cross-Atlas Validation (`Stage 01`)**: Includes Liver as a hepatic taurine-biosynthesis positive control, matches all 8 HPA v24 consensus tissues and 21 HPA v24 single-cell lineages (including `myonuclei`, `cardiomyocytes`, `hepatocytes`, and `proximal tubule cells`), and exports cross-atlas concordance (`Table1B_GTEx_HPA_Concordance.csv`, Spearman $\rho = 0.863$–$0.974$).
-3. **Genuine Adult Human Multi-Organ `snRNA-seq` / `scRNA-seq` (`Stage 02`)**: Profiles young healthy adult human vastus lateralis `snRNA-seq` (`GSE167186`, Perez et al., 2022; ages 19–22 yr, recovering 1,154 Type I slow vs 1,545 Type II fast myonuclei with 4.1× slow-fibre `SLC6A6` enrichment), adult human myocardium (`GSE109816`, Wang et al., 2020; lineage-aware `mt < 72%` cardiomyocyte QC preserving 4,680 adult cardiomyocytes), adult kidney `snRNA-seq` (`GSE131882`), and isolated eccrine sweat gland / skin `scRNA-seq` (`GSE221927;GSE130973`) separating ductal (`SLC6A6`/`NFAT5`) from secretory coil (`AQP5`/`SLC12A2`) compartments across 26,299 cells/nuclei and 25 lineages.
-4. **Exact Two-Stage Paired Exercise Meta-Analysis & 8,845-Gene 4 h Volcano (`Stage 03`)**: Zero cross-platform `ComBat` merging. Runs exact 1:1 within-cohort paired `limma` (`~ Subject + Timepoint`) and preserves exact `limma` moderated-`t` p-values and `t`-distribution CIs when `K = 1` (and exact paired `t`-test `df = N - 1` for single-cohort `ssGSEA`), pooling `K >= 2` cohorts via REML random-effects `metafor::rma.uni`. Restricts `ssGSEA` modules strictly to tissue-expressed genes (`GTEx TPM >= 1.0`), performs within-cohort z-standardized and platform-stratified `rmcorr`, exports the 8,845-gene 4 h paired meta-volcano (`01_clean_data/meta_acute4h_volcano_genes.csv`), and runs expressed-gene GO-BP / Reactome GSEA (`0.02%` rank ties, Jaccard `< 0.45` leading-edge dedup).
-5. **STROBE-MR Compliant 2SMR, Multi-Model MVMR, LD-Adjusted `cis`-eQTL MR & Colocalization (`Stage 04`)**: Strictly orients all variants to `beta.exposure > 0`, reports exact Burgess et al. (2016) overlap relative bias, tests collider-free 4-exposure (`ALM + BMI + Standing Height + Cystatin-C eGFRcys`) and parsimonious 3-exposure MVMR (`MVMR-IVW`, `MVMR-Median`, `MVMR-Egger` incl. intercept, `MVMR-Lasso`) vs creatinine-based `eGFRcrea`, runs both strict independent (`r^2 < 0.001`) and 1000G EUR LD-adjusted (`r^2 < 0.1, correl = TRUE`) GTEx v8 `SLC6A6` `cis`-eQTL drug-target MR using exact `ac/an` EAF (68 tests + 6-tissue inventory documenting Heart LV `0 / 4,370` `< 5e-4`), and reports all five Bayesian colocalization posteriors (`PP.H0`–`PP.H4`).
-6. **Nature/Science-Style 7-Figure Suite (`Stage 05`)**: Dynamically renders **Figures 1–7 (36 sub-panels)** directly from verified CSVs in vector PDF, 600-DPI PNG, and LZW TIFF (supports selective figure rendering via CLI arguments, e.g., `Rscript scripts/05_publication_figures.R 1 4`).
+## 2. Key v6 Methodological Architecture
+1. **Cross-Validated Multi-Organ Bulk Atlas (`Stage 01`)**: Profiles a pre-specified 21-gene functional panel across 54 GTEx v8 tissues (anchored by liver as the canonical endogenous taurine-biosynthesis positive control, with sun-exposed lower-leg and non-sun-exposed suprapubic skin reported separately) and cross-validates against HPA v24 bulk and 21-lineage single-cell consensus atlases (Spearman `rho = 0.863–0.974`).
+2. **Full-Scale Harmony-Integrated 4-Organ `snRNA-seq` / `scRNA-seq` Atlas (`Stage 02`)**: Zero arbitrary donor downsampling (`77,293` post-QC cells/nuclei across 25 lineages), within-organ Q99 doublet exclusion, full per-donor QC breakdown (`TableS_scRNA_DonorQC_Breakdown.csv`), young adult vastus lateralis `snRNA-seq` (`GSE167186`, ages 19–22 yr; Type I slow `SLC6A6 = 21.31%`, 6.3-fold above Type II fast `3.39%`), Harmony cross-study skin + isolated eccrine sweat gland integration (`GSE221927;GSE130973`) plus within-`GSE221927` sensitivity, all three healthy kidney cortex controls (`GSE131882`), and non-circular structural sarcomeric cardiac QC (`GSE109816`, excluding `RYR2`/`ATP2A2` from QC gating).
+3. **Native-Platform Exercise Meta-Analysis & Independent MetaMEx Replication (`Stage 03`)**: Zero cross-platform `ComBat` merging. Uses `edgeR::calcNormFactors()` + `limma::voom()` on raw RNA-seq counts and `limma-trend` on microarrays; finite-sample `t(df = sum(N) - K)` paired `Hedges' g_z` synthesis for `K = 2` contrasts (avoiding normal-`Z` inflation) with BH FDR strictly across tissue-expressed genes; within-cohort mean z-score modules; biopsy `MYH7/MYH2` fibre-ratio partial-correlation `rmcorr` sensitivity (`r_partial = 0.467, q = 3.06e-4` for `SLC6A6-ATP2A2`); whole-transcriptome 4 h paired meta-volcano (`8,671` genes) and leading-edge-deduplicated GO-BP/Reactome GSEA; and strictly non-overlapping external replication across 66 MetaMEx studies (`Table_MetaMEx_External_Replication.csv`).
+4. **Symmetric STROBE-MR 2SMR, Tiered `eQTLGen` + GTEx `cis`-eQTL MR, 15-Pair Colocalization, and `MVMR-Qhet` (`Stage 04`)**: Tests both non-overlapping CLSA plasma taurine (`N = 8,219`; flagging 10/16 low-frequency `MAF < 5%` IVs) and UKB fat-mass-adjusted ALM symmetrically across all seven outcomes (`lnRMSSD`, `lnSDNN`, `HF-HRV/pvRSA`, 50-s post-exercise `HRR50` [`GCST005848`], urinary creatinine, sodium, and potassium) with exact Brion et al. (2013) 80% statistical power MDEs and positive-oriented MR-Egger/MR-PRESSO diagnostics. Integrates `eQTLGen` Phase I Whole Blood (`N = 30,029`; strict `F = 1,063.2` and 14-SNP LD-adjusted mean `F = 174.5`; colocalization `PP.H1 = 0.992–0.995`) with six GTEx v8 tissues across 78 tiered `cis`-eQTL MR tests. Harmonizes all MVMR exposures (`ALM`, `Height`, `BMI`, `eGFRcys [1-SD = 0.228 ln units]`, `eGFRcrea`) to per-1-SD scale with overlap-adjusted conditional `F` (`phenocov_mvmr`), weak-instrument-robust `MVMR-Qhet` (Sanderson et al., 2021), and 0%-UKB covariate sensitivity (`Wood 2014`, `Locke 2015`, `Pattaro 2016`).
+5. **Seven Publication-Grade Multi-Panel Figures (`Stage 05`)**: Generates vector PDFs and 600-DPI PNGs in `03_figures/` (`Figure1`–`Figure7`).
 
-### 3. Execution Steps
+## 3. Execution Steps
 ```bash
-# Step 1: Verify/install R & Python dependencies
+# Step 1: Verify/install R & Bioconductor packages (R >= 4.4)
 Rscript scripts/00_setup_packages.R
 
-# Step 2: Run Stages 01-05 sequentially (or offload Stage 04 to Google Colab Native R)
+# Step 2: Execute Stages 01-05 sequentially (or run Stage 04 via Colab_Native_R_Stages_00_to_04.ipynb)
 Rscript scripts/01_gtex_hpa_baseline.R
 Rscript scripts/02_geo_paired_scrna_extract.R
 Rscript scripts/03_lmm_gsva_network.R
 Rscript scripts/04_mr_mvmr_coloc.R
 Rscript scripts/05_publication_figures.R
 ```
+
+*Note: All manuscript text files (`.docx`) are intentionally excluded from this code and results repository.*

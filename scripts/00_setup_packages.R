@@ -38,7 +38,7 @@ invisible(lapply(proj_dirs, dir.create, showWarnings = FALSE, recursive = TRUE))
 
 cran_pkgs <- c(
   "tidyverse", "data.table", "rentrez", "Matrix", "lme4", "lmerTest",
-  "broom", "broom.mixed", "metafor", "rmcorr", "hdf5r", "Seurat", "MendelianRandomization",
+  "broom", "broom.mixed", "metafor", "rmcorr", "hdf5r", "Seurat", "harmony", "MendelianRandomization",
   "coloc", "patchwork", "viridis", "ggrepel", "ggridges",
   "RColorBrewer", "scales", "httr", "jsonlite", "remotes", "BiocManager", "R.utils"
 )

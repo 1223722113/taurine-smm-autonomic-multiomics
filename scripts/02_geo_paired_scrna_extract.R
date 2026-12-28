@@ -1,18 +1,15 @@
 # ==============================================================================
-# Script: 02_geo_paired_scrna_extract.R (v4 Forensic-Audit Rebuilt)
-# Purpose: Stage 1B - Audited NCBI GEO paired human exercise cohorts (exact
-#          verified citations: Clarke 2017/Takeshita 2021 HERITAGE GSE117070,
-#          Dickinson 2018 GSE107934, Popov 2019 GSE120862, Raue 2012 GSE28422
-#          Young Resistance comparator, Sakharov 2012 GSE28498 WBC, Silva &
-#          Pereira GSE111552 PBMC; zero cross-platform ComBat merging) +
-#          Genuine 4-Organ Adult Human Seurat v5 snRNA/scRNA Atlas:
-#          1) Skeletal Muscle snRNA-seq: GSE167186 (Perez 2022, 6 young 19-22y
-#             donors -> authentic Type I & Type IIa/IIx adult human myonuclei!)
-#          2) Skin & Eccrine Gland scRNA-seq: GSE221927 (Tie 2024, aged 68-83y)
-#             + GSE130973 (Sole-Boldo 2020, 25-70y)
-#          3) Adult Human Kidney snRNA-seq: GSE131882 (Wilson 2019, controls)
-#          4) Adult Human Myocardium scRNA-seq: GSE109816 (Wang 2020, 21-52y,
-#             lineage-aware mt < 72% cardiomyocyte QC preserving adult CMs!)
+# Script: 02_geo_paired_scrna_extract.R (v6 Peer-Review Full-Scale Harmony Build)
+# Purpose: Stage 1B - Audited NCBI GEO paired human exercise cohorts +
+#          Full-Scale 4-Organ Adult Human Seurat v5 + Harmony snRNA/scRNA Atlas:
+#          1) Skeletal Muscle snRNA-seq: GSE167186 (Perez 2022, ALL 6 young 19-22y
+#             donors, zero pre-QC downsampling, Harmony donor integration, Q99 doublet filter)
+#          2) Skin & Eccrine Gland scRNA-seq: GSE221927 (Tie 2024, 3 aged eccrine donors)
+#             + GSE130973 (Sole-Boldo 2020, full-thickness skin), Harmony cross-study integrated
+#          3) Adult Human Kidney snRNA-seq: GSE131882 (Wilson 2019, ALL 3 healthy controls
+#             GSM3823939/940/941, zero truncation, Harmony donor integration)
+#          4) Adult Human Myocardium scRNA-seq: GSE109816 (Wang 2020, 12 adult donors,
+#             non-circular structural sarcomeric QC excluding RYR2/ATP2A2, Harmony integrated)
 # Style: Flat linear execution (ZERO curly braces)
 # ==============================================================================
 
@@ -27,6 +24,7 @@ suppressPackageStartupMessages(library(org.Hs.eg.db))
 suppressPackageStartupMessages(library(AnnotationDbi))
 suppressPackageStartupMessages(library(Matrix))
 suppressPackageStartupMessages(library(Seurat))
+suppressPackageStartupMessages(library(harmony))
 
 # Prevent Bioconductor AnnotationDbi / S4Vectors / Biobase from masking dplyr verbs
 select       <- dplyr::select
@@ -336,20 +334,44 @@ assign_cluster_labels <- function(so, signature_list) local(
     ))()
 )
 
-filter_organ_qc <- function(so1, max_mt_pct = 15, cm_mt_aware = FALSE, min_feat = 300) if (!cm_mt_aware) so1[, which(so1$nFeature_RNA >= min_feat & (is.na(so1$percent.mt) | so1$percent.mt < max_mt_pct))] else local(
-  expr = get_counts_mat(so1) |>
-    (function(cm) intersect(c("TNNT2", "MYH7", "ACTN2", "RYR2", "MYL2"), rownames(cm)) |>
-      (function(cm_g) (if (length(cm_g) > 0) as.numeric(Matrix::colSums(cm[cm_g, , drop = FALSE])) else rep(0, ncol(so1))) |>
-        (function(cm_umi) so1[, which(so1$nFeature_RNA >= min_feat & (is.na(so1$percent.mt) | so1$percent.mt < 20 | (so1$percent.mt < 72 & cm_umi >= 5)))])())())()
+# Non-circular lineage-aware QC + 99th-percentile upper gene/UMI doublet exclusion
+# Note: Cardiomyocyte gate uses structural sarcomeric TNNT2/MYH7/ACTN2/MYL2 ONLY (strictly excluding RYR2 & ATP2A2)
+filter_organ_qc <- function(so1, max_mt_pct = 15, cm_mt_aware = FALSE, min_feat = 300) local(
+  expr = list(
+    f_hi = as.numeric(quantile(so1$nFeature_RNA, 0.99, na.rm = TRUE)),
+    c_hi = as.numeric(quantile(so1$nCount_RNA,   0.99, na.rm = TRUE))
+  ) |>
+    (function(lim) if (!cm_mt_aware) so1[, which(
+      so1$nFeature_RNA >= min_feat & so1$nFeature_RNA <= lim$f_hi & so1$nCount_RNA <= lim$c_hi &
+      (is.na(so1$percent.mt) | so1$percent.mt < max_mt_pct)
+    )] else local(
+      expr = get_counts_mat(so1) |>
+        (function(cm) intersect(c("TNNT2", "MYH7", "ACTN2", "MYL2"), rownames(cm)) |>
+          (function(cm_g) (if (length(cm_g) > 0) as.numeric(Matrix::colSums(cm[cm_g, , drop = FALSE])) else rep(0, ncol(so1))) |>
+            (function(cm_umi) so1[, which(
+              so1$nFeature_RNA >= min_feat & so1$nFeature_RNA <= lim$f_hi & so1$nCount_RNA <= lim$c_hi &
+              (is.na(so1$percent.mt) | so1$percent.mt < 20 | (so1$percent.mt < 72 & cm_umi >= 5))
+            )])())())()
+    ))()
 )
 
-process_seurat_organ <- function(counts_mat, organ_nm, gse_tag, assay_type, n_donors, donor_age_note, qc_mito_rule, sig_list, max_cells_cap = 10000L, max_mt_pct = 15, cm_mt_aware = FALSE, res_cl = 0.5) local(
-  expr = counts_mat |>
-    (function(cmat) if (ncol(cmat) > max_cells_cap) cmat[, sort(sample.int(ncol(cmat), max_cells_cap))] else cmat)() |>
-    (function(cmat) list(
-      raw_n = ncol(counts_mat),
-      so    = Seurat::CreateSeuratObject(counts = cmat, project = organ_nm, min.cells = 3, min.features = 300)
-    ))() |>
+run_harmony_if_multi <- function(so_pca) if (length(unique(as.character(so_pca$Batch_ID))) >= 2L) list(
+  so  = harmony::RunHarmony(so_pca, group.by.vars = "Batch_ID", dims.use = 1:15, max_iter = 15, verbose = FALSE),
+  red = "harmony"
+) else list(so = so_pca, red = "pca")
+
+process_seurat_organ <- function(counts_mat, batch_vec, organ_nm, gse_tag, assay_type, n_donors, donor_age_note, qc_mito_rule, sig_list, max_mt_pct = 15, cm_mt_aware = FALSE, res_cl = 0.5) local(
+  expr = list(
+    raw_n     = ncol(counts_mat),
+    raw_batch = tibble(Batch_ID = as.character(batch_vec)) |> count(Batch_ID, name = "Raw_Barcodes"),
+    so        = Seurat::CreateSeuratObject(
+      counts       = counts_mat,
+      project      = organ_nm,
+      meta.data    = data.frame(Batch_ID = as.character(batch_vec), row.names = colnames(counts_mat)),
+      min.cells    = 3,
+      min.features = 300
+    )
+  ) |>
     (function(st) local(
       expr = Seurat::PercentageFeatureSet(st$so, pattern = "^MT-", col.name = "percent.mt") |>
         (function(so1) filter_organ_qc(so1, max_mt_pct = max_mt_pct, cm_mt_aware = cm_mt_aware, min_feat = 300))() |>
@@ -357,16 +379,19 @@ process_seurat_organ <- function(counts_mat, organ_nm, gse_tag, assay_type, n_do
         Seurat::FindVariableFeatures(nfeatures = 2000, verbose = FALSE) |>
         Seurat::ScaleData(verbose = FALSE) |>
         Seurat::RunPCA(npcs = 20, verbose = FALSE) |>
-        Seurat::FindNeighbors(dims = 1:15, verbose = FALSE) |>
-        Seurat::FindClusters(resolution = res_cl, verbose = FALSE) |>
-        Seurat::RunUMAP(dims = 1:15, verbose = FALSE) |>
-        (function(so2) local(
-          expr = assign_cluster_labels(so2, sig_list) |>
+        run_harmony_if_multi() |>
+        (function(hr) hr$so |>
+          Seurat::FindNeighbors(reduction = hr$red, dims = 1:15, verbose = FALSE) |>
+          Seurat::FindClusters(resolution = res_cl, verbose = FALSE) |>
+          Seurat::RunUMAP(reduction = hr$red, dims = 1:15, verbose = FALSE) |>
+          (function(so2) list(so2 = so2, red_used = hr$red))())() |>
+        (function(pkg) local(
+          expr = assign_cluster_labels(pkg$so2, sig_list) |>
             (function(ct_vec) local(
               expr = list(
-                so_ann = Seurat::AddMetaData(so2, metadata = factor(ct_vec), col.name = "Cell_Type_Ann"),
-                nmat   = get_norm_mat(so2),
-                umap_m = Seurat::Embeddings(so2, reduction = "umap")
+                so_ann = Seurat::AddMetaData(pkg$so2, metadata = factor(ct_vec), col.name = "Cell_Type_Ann"),
+                nmat   = get_norm_mat(pkg$so2),
+                umap_m = Seurat::Embeddings(pkg$so2, reduction = "umap")
               ) |>
                 (function(res) local(
                   expr = list(
@@ -376,7 +401,7 @@ process_seurat_organ <- function(counts_mat, organ_nm, gse_tag, assay_type, n_do
                       Assay_Type         = assay_type,
                       N_Donors           = as.integer(n_donors),
                       Donor_Age_Range    = donor_age_note,
-                      QC_Mito_Rule       = qc_mito_rule,
+                      QC_Mito_Rule       = paste0(qc_mito_rule, "; Q99 doublet filter; ", ifelse(pkg$red_used == "harmony", "Harmony integrated", "PCA")),
                       Raw_Cells_Loaded   = as.integer(st$raw_n),
                       PostQC_Cells       = as.integer(ncol(res$so_ann)),
                       Median_Genes       = median(res$so_ann$nFeature_RNA, na.rm = TRUE),
@@ -384,6 +409,28 @@ process_seurat_organ <- function(counts_mat, organ_nm, gse_tag, assay_type, n_do
                       Median_Mt_Pct      = round(median(res$so_ann$percent.mt, na.rm = TRUE), 2),
                       Annotated_Lineages = paste(sort(unique(ct_vec)), collapse = "; ")
                     ),
+                    donor_qc = tibble(
+                      Batch_ID     = as.character(res$so_ann$Batch_ID),
+                      nFeature_RNA = as.numeric(res$so_ann$nFeature_RNA),
+                      nCount_RNA   = as.numeric(res$so_ann$nCount_RNA),
+                      percent.mt   = as.numeric(res$so_ann$percent.mt)
+                    ) |>
+                      group_by(Batch_ID) |>
+                      summarise(
+                        PostQC_Cells  = n(),
+                        Median_Genes  = round(median(nFeature_RNA, na.rm = TRUE), 0),
+                        Median_UMIs   = round(median(nCount_RNA, na.rm = TRUE), 0),
+                        Median_Mt_Pct = round(median(percent.mt, na.rm = TRUE), 2),
+                        .groups       = "drop"
+                      ) |>
+                      right_join(st$raw_batch, by = "Batch_ID") |>
+                      mutate(
+                        Organ        = organ_nm,
+                        GSE_ID       = gse_tag,
+                        PostQC_Cells = ifelse(is.na(PostQC_Cells), 0L, as.integer(PostQC_Cells)),
+                        Retained_Pct = round(100 * PostQC_Cells / pmax(1, Raw_Barcodes), 1)
+                      ) |>
+                      select(Organ, GSE_ID, Batch_ID, Raw_Barcodes, PostQC_Cells, Retained_Pct, Median_Genes, Median_UMIs, Median_Mt_Pct),
                     dot_df = Seurat::DotPlot(res$so_ann, features = intersect(gene_panel$Gene, rownames(res$so_ann)), group.by = "Cell_Type_Ann")$data |>
                       as_tibble() |>
                       mutate(
@@ -397,6 +444,7 @@ process_seurat_organ <- function(counts_mat, organ_nm, gse_tag, assay_type, n_do
                     umap_df = tibble(
                       Organ        = organ_nm,
                       GSE_ID       = gse_tag,
+                      Batch_ID     = as.character(res$so_ann$Batch_ID),
                       Cell_Barcode = colnames(res$so_ann),
                       Cell_Type    = ct_vec,
                       UMAP_1       = as.numeric(res$umap_m[, 1]),
@@ -405,9 +453,10 @@ process_seurat_organ <- function(counts_mat, organ_nm, gse_tag, assay_type, n_do
                       AQP5_Expr    = if ("AQP5"   %in% rownames(res$nmat)) as.numeric(res$nmat["AQP5", ])   else 0,
                       NFAT5_Expr   = if ("NFAT5"  %in% rownames(res$nmat)) as.numeric(res$nmat["NFAT5", ])  else 0
                     ) |>
-                      slice_sample(n = min(3000L, ncol(res$so_ann))),
+                      slice_sample(n = min(3500L, ncol(res$so_ann))),
                     coexp_df = tibble(
                       Cell_Type   = ct_vec,
+                      Batch_ID    = as.character(res$so_ann$Batch_ID),
                       SLC6A6_pos  = if ("SLC6A6"  %in% rownames(res$nmat)) as.numeric(res$nmat["SLC6A6", ])  > 0 else FALSE,
                       SLC6A13_pos = if ("SLC6A13" %in% rownames(res$nmat)) as.numeric(res$nmat["SLC6A13", ]) > 0 else FALSE,
                       CSAD_pos    = if ("CSAD"    %in% rownames(res$nmat)) as.numeric(res$nmat["CSAD", ])    > 0 else FALSE,
@@ -418,26 +467,42 @@ process_seurat_organ <- function(counts_mat, organ_nm, gse_tag, assay_type, n_do
                       ATP2A2_pos  = if ("ATP2A2"  %in% rownames(res$nmat)) as.numeric(res$nmat["ATP2A2", ])  > 0 else FALSE,
                       RYR2_pos    = if ("RYR2"    %in% rownames(res$nmat)) as.numeric(res$nmat["RYR2", ])    > 0 else FALSE
                     ) |>
-                      group_by(Cell_Type) |>
-                      summarise(
-                        Organ                 = organ_nm,
-                        GSE_ID                = gse_tag,
-                        N_Cells               = n(),
-                        Pct_SLC6A6_Pos        = round(100 * mean(SLC6A6_pos), 2),
-                        Pct_SLC6A13_Pos       = round(100 * mean(SLC6A13_pos), 2),
-                        Pct_CSAD_Pos          = round(100 * mean(CSAD_pos), 2),
-                        Pct_NFAT5_Pos         = round(100 * mean(NFAT5_pos), 2),
-                        Pct_AQP4_Pos          = round(100 * mean(AQP4_pos), 2),
-                        Pct_AQP5_Pos          = round(100 * mean(AQP5_pos), 2),
-                        Pct_SLC12A2_Pos       = round(100 * mean(SLC12A2_pos), 2),
-                        Pct_ATP2A2_Pos        = round(100 * mean(ATP2A2_pos), 2),
-                        Pct_RYR2_Pos          = round(100 * mean(RYR2_pos), 2),
-                        Pct_SLC6A6_and_AQP5   = round(100 * mean(SLC6A6_pos & AQP5_pos), 2),
-                        Pct_SLC6A6_and_NFAT5  = round(100 * mean(SLC6A6_pos & NFAT5_pos), 2),
-                        Pct_SLC6A6_AQP5_NFAT5 = round(100 * mean(SLC6A6_pos & AQP5_pos & NFAT5_pos), 2),
-                        Pct_SLC6A6_and_ATP2A2 = round(100 * mean(SLC6A6_pos & ATP2A2_pos), 2),
-                        .groups               = "drop"
-                      )
+                      (function(cdf) list(
+                        main = cdf |>
+                          group_by(Cell_Type) |>
+                          summarise(
+                            Organ                 = organ_nm,
+                            GSE_ID                = gse_tag,
+                            N_Cells               = n(),
+                            Pct_SLC6A6_Pos        = round(100 * mean(SLC6A6_pos), 2),
+                            Pct_SLC6A13_Pos       = round(100 * mean(SLC6A13_pos), 2),
+                            Pct_CSAD_Pos          = round(100 * mean(CSAD_pos), 2),
+                            Pct_NFAT5_Pos         = round(100 * mean(NFAT5_pos), 2),
+                            Pct_AQP4_Pos          = round(100 * mean(AQP4_pos), 2),
+                            Pct_AQP5_Pos          = round(100 * mean(AQP5_pos), 2),
+                            Pct_SLC12A2_Pos       = round(100 * mean(SLC12A2_pos), 2),
+                            Pct_ATP2A2_Pos        = round(100 * mean(ATP2A2_pos), 2),
+                            Pct_RYR2_Pos          = round(100 * mean(RYR2_pos), 2),
+                            Pct_SLC6A6_and_AQP5   = round(100 * mean(SLC6A6_pos & AQP5_pos), 2),
+                            Pct_SLC6A6_and_NFAT5  = round(100 * mean(SLC6A6_pos & NFAT5_pos), 2),
+                            Pct_SLC6A6_AQP5_NFAT5 = round(100 * mean(SLC6A6_pos & AQP5_pos & NFAT5_pos), 2),
+                            Pct_SLC6A6_and_ATP2A2 = round(100 * mean(SLC6A6_pos & ATP2A2_pos), 2),
+                            .groups               = "drop"
+                          ),
+                        ecc_within = if (organ_nm == "Skin_Eccrine_Gland") cdf |>
+                          filter(grepl("^GSE221927", Batch_ID), grepl("^Eccrine", Cell_Type)) |>
+                          group_by(Cell_Type) |>
+                          summarise(
+                            Study                 = "GSE221927_Only_Sensitivity",
+                            N_Cells               = n(),
+                            Pct_SLC6A6_Pos        = round(100 * mean(SLC6A6_pos), 2),
+                            Pct_NFAT5_Pos         = round(100 * mean(NFAT5_pos), 2),
+                            Pct_AQP5_Pos          = round(100 * mean(AQP5_pos), 2),
+                            Pct_SLC12A2_Pos       = round(100 * mean(SLC12A2_pos), 2),
+                            Pct_SLC6A6_AQP5_NFAT5 = round(100 * mean(SLC6A6_pos & AQP5_pos & NFAT5_pos), 2),
+                            .groups               = "drop"
+                          ) else tibble()
+                      ))()
                   )
                 ))()
             ))()
@@ -446,9 +511,9 @@ process_seurat_organ <- function(counts_mat, organ_nm, gse_tag, assay_type, n_do
 )
 
 # 4A. ORGAN 1: Young Healthy Adult Human Skeletal Muscle snRNA-seq (GSE167186, Perez et al. 2022, Aging)
-# Strictly retains the 6 Young Healthy Adult donors (ages 19-22 yr: HM5, HM8, HM10, HM13, HM21, HM22),
-# preserving multinucleated Type I (slow-twitch) and Type II (fast-twitch) adult human myonuclei!
-mus_cache_rds <- "00_raw_data/geo_scrna/cache_sc_muscle_sn_v4.rds"
+# Loads ALL barcodes from ALL 6 young healthy adult donors (19-22 yr: HM5, HM8, HM10, HM13, HM21, HM22)
+# with ZERO pre-QC downsampling + Harmony donor integration + Q99 multiplet filtering!
+mus_cache_rds <- "00_raw_data/geo_scrna/cache_sc_muscle_sn_v6.rds"
 gse167186_young_cfg <- tibble(
   GSM  = c("GSM5098741", "GSM5098744", "GSM5098746", "GSM5098749", "GSM5098751", "GSM5098752"),
   Tag  = c("HM5", "HM8", "HM10", "HM13", "HM21", "HM22"),
@@ -465,17 +530,16 @@ sc_muscle <- if (file.exists(mus_cache_rds)) readRDS(mus_cache_rds) else local(
       expr = list(
         ok   = force(prep),
         mats = lapply(gse167186_young_cfg$Dest, function(p) local(
-          expr = Seurat::Read10X_h5(p) |>
-            (function(m) if (is.list(m)) m[[1]] else m)() |>
-            (function(m) if (ncol(m) > 2000L) m[, sort(sample.int(ncol(m), 2000L))] else m)()
+          expr = Seurat::Read10X_h5(p) |> (function(m) if (is.list(m)) m[[1]] else m)()
         ))
       ) |>
         (function(x) list(
           sd  = set.seed(42),
           res = process_seurat_organ(
             align_sparse_union(x$mats),
+            unlist(Map(function(m, tg) rep(tg, ncol(m)), x$mats, gse167186_young_cfg$Tag)),
             "Skeletal_Muscle", "GSE167186", "snRNA-seq (10x)", 6L,
-            "19-22 yr (6 Young Healthy Adults)", "snRNA-seq: nFeature >= 300 & percent.mt < 5%",
+            "19-22 yr (6 Young Healthy Adults; HM21/HM22 deep + HM5/8/10/13 shallow)", "snRNA-seq: nFeature >= 300 & mt < 5%",
             list(
               "Type I Myonuclei (Slow)"  = c("MYH7", "TNNT1", "TPM3", "MYH7B", "ATP2A2"),
               "Type II Myonuclei (Fast)" = c("MYH2", "MYH1", "TNNT3", "ACTN3", "ATP2A1", "MYLK2"),
@@ -485,15 +549,16 @@ sc_muscle <- if (file.exists(mus_cache_rds)) readRDS(mus_cache_rds) else local(
               "Pericyte / Smooth Muscle" = c("RGS5", "ACTA2", "MYH11", "NOTCH3"),
               "Myeloid / Immune"         = c("PTPRC", "C1QA", "CD163", "MRC1", "IL7R")
             ),
-            max_cells_cap = 10000L, max_mt_pct = 5, cm_mt_aware = FALSE, res_cl = 0.45
+            max_mt_pct = 5, cm_mt_aware = FALSE, res_cl = 0.45
           )
         ) |> (function(o) list(sv = saveRDS(o$res, mus_cache_rds), out = o$res)$out)())()
     ))()
 )
 invisible(gc())
 
-# 4B. ORGAN 2: Human Eccrine Sweat Gland & Skin (GSE221927 isolated eccrine 10x .h5 + GSE130973 skin 10x)
-skin_cache_rds <- "00_raw_data/geo_scrna/cache_sc_skin_v4.rds"
+# 4B. ORGAN 2: Human Eccrine Sweat Gland & Skin (GSE221927 3 eccrine donors + GSE130973 full-thickness skin)
+# Zero artificial downsampling + Harmony cross-study/donor batch integration + within-GSE221927 sensitivity!
+skin_cache_rds <- "00_raw_data/geo_scrna/cache_sc_skin_v6.rds"
 sc_skin <- if (file.exists(skin_cache_rds)) readRDS(skin_cache_rds) else local(
   expr = list(
     d1  = dir.create("00_raw_data/geo_scrna/skin_eccrine/gse221927", showWarnings = FALSE, recursive = TRUE),
@@ -517,18 +582,23 @@ sc_skin <- if (file.exists(skin_cache_rds)) readRDS(skin_cache_rds) else local(
             (function(gvec) which(!is.na(gvec) & gvec != "" & !duplicated(gvec)) |>
               (function(ki) Matrix::summary(x$mat[ki, , drop = FALSE]) |>
                 (function(sm) Matrix::sparseMatrix(i = sm$i, j = sm$j, x = sm$x, dims = c(length(ki), ncol(x$mat)), dimnames = list(gvec[ki], as.character(x$bar[[1]]))))())())() |>
-            (function(sk10) list(
-              n_h5 = length(x$h5f),
-              cmat = align_sparse_union(c(
-                lapply(x$h5f, function(p) local(expr = Seurat::Read10X_h5(p) |> (function(v) if (is.list(v)) v[[1]] else v)())),
-                list(if (ncol(sk10) > 4000) sk10[, sort(sample.int(ncol(sk10), 4000))] else sk10)
-              ))
+            (function(sk10) local(
+              expr = list(
+                h5_mats = lapply(x$h5f, function(p) local(expr = Seurat::Read10X_h5(p) |> (function(v) if (is.list(v)) v[[1]] else v)())),
+                h5_tags = paste0("GSE221927_", sub("_filtered.*$", "", basename(x$h5f))),
+                sk_mat  = sk10
+              ) |>
+                (function(slist) list(
+                  n_h5 = length(slist$h5_mats),
+                  cmat = align_sparse_union(c(slist$h5_mats, list(slist$sk_mat))),
+                  bvec = c(unlist(Map(function(m, tg) rep(tg, ncol(m)), slist$h5_mats, slist$h5_tags)), rep("GSE130973_Skin", ncol(slist$sk_mat)))
+                ))()
             ))() |>
             (function(ub) list(
               sd  = set.seed(42),
               res = process_seurat_organ(
-                ub$cmat, "Skin_Eccrine_Gland", "GSE221927;GSE130973", "scRNA-seq (10x)", ub$n_h5 + 5L,
-                "GSE221927: 68-83 yr (aged eccrine); GSE130973: 25-70 yr", "scRNA-seq: nFeature >= 300 & percent.mt < 15%",
+                ub$cmat, ub$bvec, "Skin_Eccrine_Gland", "GSE221927;GSE130973", "scRNA-seq (10x)", ub$n_h5 + 5L,
+                "GSE221927: 68-83 yr (3 eccrine); GSE130973: 25-70 yr (5 skin)", "scRNA-seq: nFeature >= 300 & mt < 15%",
                 list(
                   "Eccrine Secretory Clear/Dark" = c("AQP5", "DCD", "MUCL1", "CA2", "PIP", "KRT7"),
                   "Eccrine Ductal"               = c("KRT19", "KRT77", "CEACAM6", "S100P", "ATP1A1"),
@@ -538,7 +608,7 @@ sc_skin <- if (file.exists(skin_cache_rds)) readRDS(skin_cache_rds) else local(
                   "Cutaneous Endothelial"        = c("PECAM1", "VWF", "ACKR1", "CLDN5"),
                   "Cutaneous Immune"             = c("PTPRC", "CD3D", "LYZ", "HLA-DRA")
                 ),
-                max_cells_cap = 9000L, max_mt_pct = 15, cm_mt_aware = FALSE, res_cl = 0.5
+                max_mt_pct = 15, cm_mt_aware = FALSE, res_cl = 0.5
               )
             ) |> (function(o) list(sv = saveRDS(o$res, skin_cache_rds), out = o$res)$out)())()
         ))()
@@ -546,16 +616,17 @@ sc_skin <- if (file.exists(skin_cache_rds)) readRDS(skin_cache_rds) else local(
 )
 invisible(gc())
 
-# 4C. ORGAN 3: Adult Human Kidney snRNA-seq (GSE131882 healthy control adult human kidney snRNA-seq)
-kid_cache_rds <- "00_raw_data/geo_scrna/cache_sc_kidney_v4.rds"
-read_zumis_kidney_slim <- function(rds_gz_path, max_nuclei = 4200L) local(
+# 4C. ORGAN 3: Adult Human Kidney snRNA-seq (GSE131882 ALL 3 healthy control adult human kidney donors!)
+# Loads ALL nuclei passing >= 300 features from GSM3823939 (s1), GSM3823940 (s2), AND GSM3823941 (s3) + Harmony!
+kid_cache_rds <- "00_raw_data/geo_scrna/cache_sc_kidney_v6.rds"
+read_zumis_kidney_full <- function(rds_gz_path, min_feat_pre = 300L) local(
   expr = sub("\\.gz$", "", rds_gz_path) |>
     (function(inner_rds) local(
       expr = list(
         uz  = if (!file.exists(inner_rds) || file.info(inner_rds)$size < 1e7) R.utils::gunzip(rds_gz_path, destname = inner_rds, remove = FALSE, overwrite = TRUE) else inner_rds,
         sp0 = readRDS(inner_rds) |>
           (function(dge) if (inherits(dge, "Matrix") || is.matrix(dge)) as(dge, "CsparseMatrix") else if (!is.null(dge$umicount$inex$all)) as(dge$umicount$inex$all, "CsparseMatrix") else as(dge$umicount$exon$all, "CsparseMatrix"))() |>
-          (function(m0) m0[, head(order(Matrix::colSums(m0), decreasing = TRUE), min(max_nuclei, sum(Matrix::colSums(m0 > 0) >= 350))), drop = FALSE])(),
+          (function(m0) m0[, which(Matrix::colSums(m0 > 0) >= min_feat_pre), drop = FALSE])(),
         cln = unlink(inner_rds),
         gc0 = gc()
       )$sp0
@@ -568,23 +639,38 @@ read_zumis_kidney_slim <- function(rds_gz_path, max_nuclei = 4200L) local(
     ))()
 )
 
+kid_s3_sparse <- "00_raw_data/geo_scrna/kidney/GSM3823941_control.s3_sparse.rds"
 sc_kidney <- if (file.exists(kid_cache_rds)) readRDS(kid_cache_rds) else local(
   expr = list(
     d0  = dir.create("00_raw_data/geo_scrna/kidney", showWarnings = FALSE, recursive = TRUE),
     dl1 = download_file_robust("https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM3823nnn/GSM3823939/suppl/GSM3823939_control.s1.dgecounts.rds.gz", "00_raw_data/geo_scrna/kidney/GSM3823939_control.s1.dgecounts.rds.gz", 2e8),
     dl2 = download_file_robust("https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM3823nnn/GSM3823940/suppl/GSM3823940_control.s2.dgecounts.rds.gz", "00_raw_data/geo_scrna/kidney/GSM3823940_control.s2.dgecounts.rds.gz", 1e8),
-    k1  = read_zumis_kidney_slim("00_raw_data/geo_scrna/kidney/GSM3823939_control.s1.dgecounts.rds.gz", 4000L),
+    dl3 = if (!file.exists(kid_s3_sparse)) download_file_robust("https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM3823nnn/GSM3823941/suppl/GSM3823941_control.s3.dgecounts.rds.gz", "00_raw_data/geo_scrna/kidney/GSM3823941_control.s3.dgecounts.rds.gz", 5e7) else kid_s3_sparse,
+    k1  = read_zumis_kidney_full("00_raw_data/geo_scrna/kidney/GSM3823939_control.s1.dgecounts.rds.gz", 300L),
     g1  = gc(),
-    k2  = read_zumis_kidney_slim("00_raw_data/geo_scrna/kidney/GSM3823940_control.s2.dgecounts.rds.gz", 4000L),
-    g2  = gc()
+    k2  = read_zumis_kidney_full("00_raw_data/geo_scrna/kidney/GSM3823940_control.s2.dgecounts.rds.gz", 300L),
+    g2  = gc(),
+    k3  = if (file.exists(kid_s3_sparse)) local(
+      expr = readRDS(kid_s3_sparse) |>
+        (function(sp) local(
+          expr = (if (any(grepl("^ENSG[0-9]+", head(rownames(sp), 50)))) unname(AnnotationDbi::mapIds(org.Hs.eg.db, keys = sub("\\.[0-9]+$", "", rownames(sp)), column = "SYMBOL", keytype = "ENSEMBL", multiVals = "first")) else as.character(rownames(sp))) |>
+            (function(syms) which(!is.na(syms) & syms != "" & !duplicated(syms)) |>
+              (function(keep_i) Matrix::summary(sp[keep_i, , drop = FALSE]) |>
+                (function(sm) Matrix::sparseMatrix(i = sm$i, j = sm$j, x = sm$x, dims = c(length(keep_i), ncol(sp)), dimnames = list(syms[keep_i], colnames(sp))))())())()
+        ))()
+    ) else read_zumis_kidney_full("00_raw_data/geo_scrna/kidney/GSM3823941_control.s3.dgecounts.rds.gz", 300L),
+    g3  = gc()
   ) |>
-    (function(kl) align_sparse_union(list(kl$k1, kl$k2)))() |>
-    (function(kmat) local(
+    (function(kl) list(
+      cmat = align_sparse_union(list(kl$k1, kl$k2, kl$k3)),
+      bvec = c(rep("Control_S1", ncol(kl$k1)), rep("Control_S2", ncol(kl$k2)), rep("Control_S3", ncol(kl$k3)))
+    ))() |>
+    (function(kb) local(
       expr = list(
         sd  = set.seed(42),
         res = process_seurat_organ(
-          kmat, "Kidney", "GSE131882", "snRNA-seq (10x)", 2L,
-          "Adult healthy control cortex (Wilson et al., 2019)", "snRNA-seq: nFeature >= 300 & percent.mt < 5%",
+          kb$cmat, kb$bvec, "Kidney", "GSE131882", "snRNA-seq (10x)", 3L,
+          "3 Adult healthy control cortex donors (Wilson et al., 2019)", "snRNA-seq: nFeature >= 300 & mt < 5%",
           list(
             "Proximal Tubule (PT)"       = c("LRP2", "CUBN", "SLC34A1", "ALDOB"),
             "Loop of Henle / TAL"        = c("UMOD", "SLC12A1", "CLDN16"),
@@ -593,7 +679,7 @@ sc_kidney <- if (file.exists(kid_cache_rds)) readRDS(kid_cache_rds) else local(
             "Podocyte / Glomerular"      = c("NPHS1", "NPHS2", "PODXL"),
             "Renal Endothelial / Stroma" = c("PECAM1", "EMCN", "KDR", "PDGFRB")
           ),
-          max_cells_cap = 8000L, max_mt_pct = 5, cm_mt_aware = FALSE, res_cl = 0.5
+          max_mt_pct = 5, cm_mt_aware = FALSE, res_cl = 0.5
         )
       ) |> (function(o) list(sv = saveRDS(o$res, kid_cache_rds), out = o$res)$out)()
     ))()
@@ -601,9 +687,9 @@ sc_kidney <- if (file.exists(kid_cache_rds)) readRDS(kid_cache_rds) else local(
 invisible(gc())
 
 # 4D. ORGAN 4: Normal Adult Human Heart / Myocardium (GSE109816; Wang et al. 2020 Nat Cell Biol)
-# Loads ALL 9,994 normal heart cells and applies Wang et al. 2020 lineage-aware QC:
-# percent.mt < 72% for TNNT2/MYH7/ACTN2/RYR2+ Cardiomyocytes vs. < 20% for non-myocytes!
-hrt_cache_rds <- "00_raw_data/geo_scrna/cache_sc_heart_v4.rds"
+# Non-circular structural sarcomeric cardiomyocyte QC (TNNT2/MYH7/ACTN2/MYL2 >= 5, excluding RYR2 & ATP2A2)
+# + Harmony integration across 12 adult donors + Q99 multiplet filtering!
+hrt_cache_rds <- "00_raw_data/geo_scrna/cache_sc_heart_v6.rds"
 py_mtx_bin    <- if (file.exists("C:/Users/123/Desktop/python/python.exe")) "C:/Users/123/Desktop/python/python.exe" else if (nzchar(Sys.which("python3")) && !grepl("WindowsApps", Sys.which("python3"), ignore.case = TRUE)) Sys.which("python3") else Sys.which("python")
 sc_heart <- if (file.exists(hrt_cache_rds)) readRDS(hrt_cache_rds) else local(
   expr = list(
@@ -625,27 +711,29 @@ sc_heart <- if (file.exists(hrt_cache_rds)) readRDS(hrt_cache_rds) else local(
       expr = list(
         sd  = set.seed(42),
         res = process_seurat_organ(
-          hmat, "Heart_Myocardium", "GSE109816", "scRNA-seq (ICELL8)", 12L,
-          "21-52 yr (12 Healthy Adult LV/LA Donors; Wang et al., 2020)", "Lineage-aware: CM mt < 72% & non-CM mt < 20% (Wang et al., 2020)",
+          hmat, sub("^[^_]+_([^_]+)_.*$", "\\1", colnames(hmat)), "Heart_Myocardium", "GSE109816", "scRNA-seq (ICELL8)", 12L,
+          "21-52 yr (12 Healthy Adult LV/LA Donors; Wang et al., 2020)", "Non-circular CM (TNNT2/MYH7/ACTN2/MYL2) mt < 72%; non-CM mt < 20%",
           list(
-            "Cardiomyocyte"             = c("TNNT2", "ACTN2", "RYR2", "MYH7", "MYL2", "TTN"),
+            "Cardiomyocyte"             = c("TNNT2", "ACTN2", "MYH7", "MYL2", "TTN"),
             "Cardiac Endothelial"       = c("PECAM1", "VWF", "CLDN5", "CDH5"),
             "Cardiac Fibroblast"        = c("DCN", "LUM", "COL1A1", "PDGFRA"),
             "Mural / Smooth Muscle"     = c("ACTA2", "RGS5", "TAGLN", "MYH11"),
             "Cardiac Macrophage/Immune" = c("C1QA", "CD163", "PTPRC", "CD74")
           ),
-          max_cells_cap = 12000L, max_mt_pct = 20, cm_mt_aware = TRUE, res_cl = 0.5
+          max_mt_pct = 20, cm_mt_aware = TRUE, res_cl = 0.5
         )
       ) |> (function(o) list(sv = saveRDS(o$res, hrt_cache_rds), out = o$res)$out)()
     ))()
 )
 invisible(gc())
 
-# Export all 4 genuine multi-organ single-cell/single-nucleus outputs
+# Export all 4 full-scale Harmony-integrated single-cell/single-nucleus outputs + donor QC & eccrine sensitivity
 sc_all <- list(sc_muscle, sc_skin, sc_kidney, sc_heart)
-fwrite(bind_rows(lapply(sc_all, `[[`, "qc_row")),   "02_results_tables/Table_scRNA_QC_CellCounts.csv")
-fwrite(bind_rows(lapply(sc_all, `[[`, "dot_df")),   "01_clean_data/scrna_celltype_dotplot_data.csv")
-fwrite(bind_rows(lapply(sc_all, `[[`, "umap_df")),  "01_clean_data/scrna_umap_coordinates.csv")
-fwrite(bind_rows(lapply(sc_all, `[[`, "coexp_df")), "02_results_tables/scRNA_Coexpression_Quantification.csv")
+fwrite(bind_rows(lapply(sc_all, `[[`, "qc_row")),                            "02_results_tables/Table_scRNA_QC_CellCounts.csv")
+fwrite(bind_rows(lapply(sc_all, `[[`, "donor_qc")),                          "02_results_tables/TableS_scRNA_DonorQC_Breakdown.csv")
+fwrite(bind_rows(lapply(sc_all, `[[`, "dot_df")),                            "01_clean_data/scrna_celltype_dotplot_data.csv")
+fwrite(bind_rows(lapply(sc_all, `[[`, "umap_df")),                           "01_clean_data/scrna_umap_coordinates.csv")
+fwrite(bind_rows(lapply(sc_all, function(x) x$coexp_df$main)),               "02_results_tables/scRNA_Coexpression_Quantification.csv")
+fwrite(sc_skin$coexp_df$ecc_within,                                          "02_results_tables/scRNA_Eccrine_WithinStudy_Sensitivity.csv")
 
-message("[02_geo_paired_scrna_extract v4] Completed 6-cohort paired bulk extraction (N = ", nrow(meta_all), " samples) and 4-organ Seurat v5 snRNA/scRNA atlas (including authentic adult Type I/II myonuclei & cardiomyocytes).")
+message("[02_geo_paired_scrna_extract v6] Completed 6-cohort paired bulk extraction (N = ", nrow(meta_all), " samples) and full-scale Harmony-integrated 4-organ snRNA/scRNA atlas (zero downsampling, all 3 kidney controls, non-circular CM QC).")

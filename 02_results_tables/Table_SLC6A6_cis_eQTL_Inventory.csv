@@ -1,7 +1,8 @@
-Dataset_ID,Tissue,N_cis_SNPs_Total,Sample_Size,Lead_SNP,Min_P_Value,N_SNPs_P_5e8,N_SNPs_P_5e6,N_SNPs_P_5e4
-QTD000251,Heart_Atrial_Appendage,4310,372,rs149479002,8.95722e-05,0,0,2
-QTD000256,Heart_Left_Ventricle,4370,382,rs73135199,0.00216232,0,0,0
-QTD000281,Skeletal_Muscle,4502,702,rs9310440,0.000106662,0,0,9
-QTD000311,Skin_Not_Sun_Exposed,4464,517,rs62231810,7.96431e-09,7,21,33
-QTD000316,Skin_Sun_Exposed,4446,602,rs62231810,2.09044e-09,21,22,53
-QTD000356,Whole_Blood,4518,670,rs2304510,1.05892e-07,0,2,9
+Dataset_ID,Tissue,N_cis_SNPs_Total,Sample_Size,Lead_SNP,Lead_SNP_EAF,Lead_SNP_Beta,Lead_SNP_SE,Lead_SNP_F,Min_P_Value,N_SNPs_P_5e8,N_SNPs_P_5e6,N_SNPs_P_5e4,Analysis_Tier,Genomic_Window
+eQTLGen_PhaseI,Whole_Blood_eQTLGen,201,30029,rs2304510,0.1603,0.4502,0.01053,1827.84,1.1288954292536e-308,130,176,201,Primary_Strong_cis_eQTL (GW P<5e-8),"cis +/- 1 Mb (FDR<0.05; GRCh37, rsID-matched)"
+QTD000316,Skin_Sun_Exposed_LowerLeg,4446,602,rs62231810,0.0855,0.47488,0.07803,37.04,2.09044e-09,21,22,53,Primary_Strong_cis_eQTL (GW P<5e-8),"cis +/- 500 kb around chr3:14,402,564-14,489,349 (GRCh38)"
+QTD000311,Skin_Not_Sun_Exposed_Suprapubic,4464,517,rs62231810,0.0783,0.5169,0.08807,34.45,7.96431e-09,7,21,33,Primary_Strong_cis_eQTL (GW P<5e-8),"cis +/- 500 kb around chr3:14,402,564-14,489,349 (GRCh38)"
+QTD000356,Whole_Blood_GTEx,4518,670,rs2304510,0.15,0.16607,0.03089,28.9,1.05892e-07,0,2,9,Primary_Strong_cis_eQTL (Locus P<5e-6),"cis +/- 500 kb around chr3:14,402,564-14,489,349 (GRCh38)"
+QTD000251,Heart_Atrial_Appendage,4310,372,rs149479002,0.0175,0.93993,0.2372,15.7,8.95722e-05,0,0,2,Exploratory_Weak_Nominal (P<5e-4; Untestable_Primary),"cis +/- 500 kb around chr3:14,402,564-14,489,349 (GRCh38)"
+QTD000281,Skeletal_Muscle,4502,702,rs9310440,0.3013,-0.18746,0.0481,15.19,0.000106662,0,0,9,Exploratory_Weak_Nominal (P<5e-4; Untestable_Primary),"cis +/- 500 kb around chr3:14,402,564-14,489,349 (GRCh38)"
+QTD000256,Heart_Left_Ventricle,4370,382,rs73135199,0.038,0.47923,0.15515,9.54,0.00216232,0,0,0,Untestable_No_cis_eQTL,"cis +/- 500 kb around chr3:14,402,564-14,489,349 (GRCh38)"

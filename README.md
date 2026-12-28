@@ -1,26 +1,48 @@
-# Taurine Transporter (`SLC6A6`), Exercise Sarcolemmal Remodelling & STROBE-MR Sports-Hydration Pipeline
+# Multi-Organ Single-Cell/Single-Nucleus Architecture of `SLC6A6`, Exercise-Induced Sarcolemmal Remodelling, and Human Genetic Dissection of Taurine, Autonomic Recovery, and Athletic Hydration Paradoxes (v6)
 
-Reproducible multi-omics and Mendelian randomization pipeline (Stages `00` to `05`, **v5 Nature/Science 7-Figure Sports-Bioinformatics Edition**) uniting cross-validated bulk atlases (GTEx v8 + HPA v24), four adult human single-nucleus/single-cell datasets (`26,299` post-QC cells/nuclei across `25` lineages), a two-stage paired human exercise meta-analysis without cross-platform ComBat merging (including an `8,845`-gene 4 h paired meta-volcano and dual-database GSEA), and STROBE-MR univariable, multi-model collider-free multivariable, GTEx v8 `SLC6A6` cis-eQTL drug-target MR, and five-posterior Bayesian colocalization.
+## 1. Repository Structure
+```text
+.
+├── README.md                          # Overview and methodological highlights
+├── README_Execution_Guide.md          # Step-by-step execution guide
+├── run_all_pipeline.R                 # Sequential R master runner (Stages 00–05)
+├── Colab_Native_R_Stages_00_to_04.R   # Colab Native R runtime flat script (Stages 00–04)
+├── Colab_Native_R_Stages_00_to_04.ipynb # Ready-to-run Google Colab Native R notebook
+├── 01_clean_data/                     # Harmonized metadata, MetaMEx timeline, volcano & MR summary pairs
+├── 02_results_tables/                 # Publication tables (Main Tables 1–8, Supplementary Tables S1–S7)
+├── 03_figures/                        # Seven multi-panel publication figures (PDF + 600-DPI PNG)
+└── scripts/
+    ├── 00_setup_packages.R            # Package & Bioconductor environment setup (incl. harmony, MVMR)
+    ├── 01_gtex_hpa_baseline.R         # GTEx v8 (9 organs incl. Liver) & HPA v24 bulk/single-cell cross-validation
+    ├── 02_geo_paired_scrna_extract.R  # Full-scale Harmony 4-organ snRNA/scRNA atlas (77,293 post-QC cells/nuclei)
+    ├── 03_lmm_gsva_network.R          # edgeR/limma-voom, finite-sample t Hedges' g_z, MetaMEx replication, MYH7/MYH2 rmcorr, GSEA
+    ├── 04_mr_mvmr_coloc.R             # Symmetric 2SMR, eQTLGen/GTEx tiered cis-eQTL MR, 15-pair coloc, MVMR-Qhet & 0%-UKB MVMR
+    ├── 05_publication_figures.R       # Seven Nature/Science-style multi-panel figures (Figures 1–7)
+    ├── helper_csv_to_mtx.py           # Sparse matrix converter for single-cell expression tables
+    ├── helper_ebi_download.py         # Resumable downloader for EBI GWAS/eQTL resources
+    ├── helper_eqtlgen_fetch.py        # Streamed extractor for eQTLGen Phase I SLC6A6 cis-eQTLs
+    ├── helper_gwas_filter.py          # Streaming GRCh38 GWAS Catalog filter
+    └── helper_remote_tabix.py         # Remote tabix slicer for EBI eQTL Catalogue GTEx v8 cis windows
+```
 
-## Three Sports-Science Paradoxes Resolved
-1. **Oral Taurine Muscle-Loading Paradox**: Liver dominates endogenous biosynthesis (`CDO1` `33.7x` GTEx / `47.8x` HPA; `CSAD` `5.4x` / `5.2x`), while skeletal muscle concentrates `SLC6A6` (`13.5x` / `18.7x` above liver) specifically inside oxidative **Type I slow-twitch myonuclei** (`18.89%` vs `4.60%` in Type II fast myonuclei, **4.1× enrichment**; `18.37%` `SLC6A6+ATP2A2+` co-detection in young adult snRNA-seq `GSE167186`). Across paired human aerobic biopsies, `SLC6A6` shows a transient 1 h dip (`log2FC = -0.455`, $q = 0.010$) and replicates within-athlete `SLC6A6–ATP2A2` coupling across both pure RNA-seq ($r_{\text{rm}} = 0.446, q = 0.042$) and pure GPL570 microarray ($r_{\text{rm}} = 0.574, q = 0.001$), whereas sarcolemmal `AQP4` (4 h `log2FC = -0.764`, $q = 2.24 \times 10^{-21}$) and `SLC12A2/NKCC1` (1 h `log2FC = -0.460`, $q = 0.008$) undergo far larger acute reductions alongside canonical exercise surges (`NR4A3`, `PPARGC1A`, `MYC`, `VEGFA`, `STAT3`) and ribosomal/cytokine repair (`145 / 4,571` GO-BP/Reactome terms, `0.02%` rank ties).
-2. **Exercise-Heat Sweating & Vagal Recovery Paradox**: Isolated human eccrine sweat gland scRNA-seq (`GSE221927/GSE130973`) reveals spatial zonation—secretory coil cells express `AQP5` (`64.38%`) and `SLC12A2` (`73.28%`) with negligible `SLC6A6` (`1.27%`; `0.25%` triple-positive), while `SLC6A6` (`15.18%` ductal, `13.03%` myoepithelial) and `NFAT5` (`49.59%` ductal) localize to reabsorptive ducts. Adult myocardium (`GSE109816`, Wang et al. 2020 lineage-aware QC) retains `4,680` cardiomyocytes (`93.93% RYR2+`, `4.06% SLC6A6+`). Non-overlapping CLSA plasma taurine 2SMR ($P = 0.202$–$0.955$) and all 68 strict ($r^2 < 0.001$) and 1000G EUR LD-adjusted ($r^2 < 0.1$, `correl = TRUE`) GTEx v8 `SLC6A6` cis-eQTL MR tests ($q \ge 0.824$) plus five-posterior colocalization (skin/blood `PP.H1 = 0.83–0.98`, max `PP.H4 = 0.008`) exclude large lifelong germline effects on resting vagal HRV, `HRR60`, or urinary solutes.
-3. **Muscular-Athlete Hydration-Testing Trap**: Univariable UKB ALM strongly predicts urinary creatinine ($\beta = 0.0649, P = 1.06 \times 10^{-20}$; Burgess 2016 overlap bias bounded at `0.898%` given `Mean F = 98.1`) and stays fully intact adjusting only for BMI and cystatin C `eGFRcys` ($\beta = 0.0719, P = 3.66 \times 10^{-16}$, conditional $F = 61.1$). Adding standing height collapses ALM conditional $F$ to `9.8` (`9.7` in 3-exposure MVMR) and attenuates direct ALM by **57%–73% to complete nullity across all four robust estimators** (`MVMR-IVW/Median/Egger/Lasso` $P = 0.151$–$0.536$, Egger intercept $P = 0.232$), proving that BIA `height²/Z` stature collinearity and muscle-independent `eGFRcys` drive spot urinary solutes.
+## 2. Key v6 Methodological Architecture
+1. **Cross-Validated Multi-Organ Bulk Atlas (`Stage 01`)**: Profiles a pre-specified 21-gene functional panel across 54 GTEx v8 tissues (anchored by liver as the canonical endogenous taurine-biosynthesis positive control, with sun-exposed lower-leg and non-sun-exposed suprapubic skin reported separately) and cross-validates against HPA v24 bulk and 21-lineage single-cell consensus atlases (Spearman `rho = 0.863–0.974`).
+2. **Full-Scale Harmony-Integrated 4-Organ `snRNA-seq` / `scRNA-seq` Atlas (`Stage 02`)**: Zero arbitrary donor downsampling (`77,293` post-QC cells/nuclei across 25 lineages), within-organ Q99 doublet exclusion, full per-donor QC breakdown (`TableS_scRNA_DonorQC_Breakdown.csv`), young adult vastus lateralis `snRNA-seq` (`GSE167186`, ages 19–22 yr; Type I slow `SLC6A6 = 21.31%`, 6.3-fold above Type II fast `3.39%`), Harmony cross-study skin + isolated eccrine sweat gland integration (`GSE221927;GSE130973`) plus within-`GSE221927` sensitivity, all three healthy kidney cortex controls (`GSE131882`), and non-circular structural sarcomeric cardiac QC (`GSE109816`, excluding `RYR2`/`ATP2A2` from QC gating).
+3. **Native-Platform Exercise Meta-Analysis & Independent MetaMEx Replication (`Stage 03`)**: Zero cross-platform `ComBat` merging. Uses `edgeR::calcNormFactors()` + `limma::voom()` on raw RNA-seq counts and `limma-trend` on microarrays; finite-sample `t(df = sum(N) - K)` paired `Hedges' g_z` synthesis for `K = 2` contrasts (avoiding normal-`Z` inflation) with BH FDR strictly across tissue-expressed genes; within-cohort mean z-score modules; biopsy `MYH7/MYH2` fibre-ratio partial-correlation `rmcorr` sensitivity (`r_partial = 0.467, q = 3.06e-4` for `SLC6A6-ATP2A2`); whole-transcriptome 4 h paired meta-volcano (`8,671` genes) and leading-edge-deduplicated GO-BP/Reactome GSEA; and strictly non-overlapping external replication across 66 MetaMEx studies (`Table_MetaMEx_External_Replication.csv`).
+4. **Symmetric STROBE-MR 2SMR, Tiered `eQTLGen` + GTEx `cis`-eQTL MR, 15-Pair Colocalization, and `MVMR-Qhet` (`Stage 04`)**: Tests both non-overlapping CLSA plasma taurine (`N = 8,219`; flagging 10/16 low-frequency `MAF < 5%` IVs) and UKB fat-mass-adjusted ALM symmetrically across all seven outcomes (`lnRMSSD`, `lnSDNN`, `HF-HRV/pvRSA`, 50-s post-exercise `HRR50` [`GCST005848`], urinary creatinine, sodium, and potassium) with exact Brion et al. (2013) 80% statistical power MDEs and positive-oriented MR-Egger/MR-PRESSO diagnostics. Integrates `eQTLGen` Phase I Whole Blood (`N = 30,029`; strict `F = 1,063.2` and 14-SNP LD-adjusted mean `F = 174.5`; colocalization `PP.H1 = 0.992–0.995`) with six GTEx v8 tissues across 78 tiered `cis`-eQTL MR tests. Harmonizes all MVMR exposures (`ALM`, `Height`, `BMI`, `eGFRcys [1-SD = 0.228 ln units]`, `eGFRcrea`) to per-1-SD scale with overlap-adjusted conditional `F` (`phenocov_mvmr`), weak-instrument-robust `MVMR-Qhet` (Sanderson et al., 2021), and 0%-UKB covariate sensitivity (`Wood 2014`, `Locke 2015`, `Pattaro 2016`).
+5. **Seven Publication-Grade Multi-Panel Figures (`Stage 05`)**: Generates vector PDFs and 600-DPI PNGs in `03_figures/` (`Figure1`–`Figure7`).
 
-## Seven Nature/Science-Style Multi-Panel Figures (`03_figures/`, 36 Sub-Panels)
-- **Figure 1 (`a–f`)**: `Figure1_StudyDesign_BulkAtlas_CrossValidation` — 3-paradox study architecture, GTEx v8 9-organ annotated heatmap, Yanai $\tau$ specificity, muscle-vs-liver GTEx/HPA partitioning, 5-organ cross-atlas concordance, and HPA v24 21-cell-type consensus.
-- **Figure 2 (`a–e`)**: `Figure2_MultiOrgan_snRNA_CellularCompartmentalization` — 4-organ adult UMAP atlas (`26,299` cells/nuclei), zoomed eccrine `AQP5`/`NFAT5`/`SLC6A6` spatial partitioning, Type I slow vs Type II fast myonuclei (4.1×) & cardiomyocyte bars, eccrine & nephron zonation, and 25-lineage bubble matrix.
-- **Figure 3 (`a–e`)**: `Figure3_PairedExercise_Kinetics_Modality_Leukocytes` — Participant-level 1:1 paired `SLC6A6` spaghetti trajectories, temporal divergence curves (`Pre -> 1h -> 4h -> Chronic`), 4 h aerobic vs resistance scatter, tissue-expressed `ssGSEA` shifts, and full 11-gene REML forest with cohort `limma` overlays.
-- **Figure 4 (`a–f`)**: `Figure4_Coexpression_Volcano_DualGSEA_PathwayMap` — Subject-centered within-athlete `rmcorr` parallel coupling (`SLC6A6–ATP2A2/SLC12A2`), 11×11 matrix, pure RNA-seq vs pure GPL570 replication, `8,845`-gene 4 h paired meta-volcano, non-redundant GO-BP & Reactome GSEA ridgelines, and targeted physiological pathway audit.
-- **Figure 5 (`a–f`)**: `Figure5_Taurine_cisEQTL_MR_Coloc_Diagnostics` — CLSA taurine 2SMR (IVW/Median/Egger), positive-oriented scatter, 16-SNP Wald ratio diagnostic forest, strict vs 1000G EUR LD-adjusted `SLC6A6` cis-eQTL MR (68 tests), 5-posterior Bayesian colocalization power decomposition, and GRCh38 `SLC6A6` LocusZoom.
-- **Figure 6 (`a–e`)**: `Figure6_MVMR_StatureCollinearity_RenalCollider_Dissection` — BIA `height²/Z` & `eGFRcrea` collider DAG, conditional $F$ collapse diagnostics, Burgess 2016 analytical sample-overlap bias curves, 5-model × 4-estimator stepwise ALM attenuation, and multi-covariate decomposition.
-- **Figure 7 (`a–c`)**: `Figure7_Integrative_SportsPhysiology_TranslationalModel` — Quantitative 4-organ exercise–taurine–hydration physiological circuit, 6-hypothesis (`H1–H6`) cross-tier evidence scorecard, and actionable sports-nutrition, heat-RCT, and athlete hydration screening roadmap.
+## 3. Execution Steps
+```bash
+# Step 1: Verify/install R & Bioconductor packages (R >= 4.4)
+Rscript scripts/00_setup_packages.R
 
-## Quick start
-1. **Stages 00–04**: Run `Colab_Native_R_Stages_00_to_04.ipynb` in Google Colab Native R (`Runtime -> Change runtime type -> R`), or execute `scripts/00_setup_packages.R` through `04_mr_mvmr_coloc.R` locally in R >= 4.4.
-2. **Stage 05**: Render all 7 figures (PDF + 600 DPI PNG + LZW TIFF) with `Rscript scripts/05_publication_figures.R` (or pass figure indices, e.g., `Rscript scripts/05_publication_figures.R 1 4`).
+# Step 2: Execute Stages 01-05 sequentially (or run Stage 04 via Colab_Native_R_Stages_00_to_04.ipynb)
+Rscript scripts/01_gtex_hpa_baseline.R
+Rscript scripts/02_geo_paired_scrna_extract.R
+Rscript scripts/03_lmm_gsva_network.R
+Rscript scripts/04_mr_mvmr_coloc.R
+Rscript scripts/05_publication_figures.R
+```
 
-All `.R` scripts adhere strictly to flat linear syntax (**zero curly braces `{}`**) and pass `R parse()` verification.
-
-## License
-MIT (see `LICENSE`).
+*Note: All manuscript text files (`.docx`) are intentionally excluded from this code and results repository.*

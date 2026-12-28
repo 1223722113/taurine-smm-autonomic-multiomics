@@ -1,0 +1,4 @@
+Cell_Type,Study,N_Cells,Pct_SLC6A6_Pos,Pct_NFAT5_Pos,Pct_AQP5_Pos,Pct_SLC12A2_Pos,Pct_SLC6A6_AQP5_NFAT5
+Eccrine Ductal,GSE221927_Only_Sensitivity,2079,10.68,34.73,0.38,7.79,0
+Eccrine Myoepithelial,GSE221927_Only_Sensitivity,626,16.61,31.15,0.16,7.99,0
+Eccrine Secretory Clear/Dark,GSE221927_Only_Sensitivity,1644,9.79,33.27,26.28,32.06,0.18
