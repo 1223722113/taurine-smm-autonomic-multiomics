@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this multi-omics, sports-physiology, and Mendelian randomization pipeline, please cite this repository."
-title: "Multi-Organ Single-Nucleus Architecture of the Taurine Transporter (SLC6A6), Exercise-Induced Sarcolemmal Remodelling, and STROBE-MR Sports-Hydration Pipeline"
+title: "Multi-Organ Single-Cell and Single-Nucleus Architecture of the Taurine Transporter (SLC6A6), Exercise-Induced Sarcolemmal Remodelling, and Human Genetic Dissection of Taurine, Autonomic Recovery, and Athletic Hydration Paradoxes"
 authors:
   - alias: "1223722113"
-version: "5.0.0"
-date-released: "2026-12-26"
+version: "6.0.0"
+date-released: "2026-12-29"
 license: MIT
 repository-code: "https://github.com/1223722113/taurine-smm-autonomic-multiomics"
